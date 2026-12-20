@@ -261,6 +261,16 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
 .acordes .f-T{color:#1E7A3E} .acordes .f-S{color:#A9700E} .acordes .f-D{color:#B8322A}
 .acordes .fn{font-size:14px;color:var(--tinta-2)}
 .acordes .prox{margin-left:auto;font:700 16px/1 var(--disp);color:var(--tinta-2)}
+.acordes .acAgora,.acordes .acDepois{display:flex;align-items:center;gap:8px}
+.acordes .acDepois{margin-left:auto;padding:6px 8px;border:2px dashed rgba(38,36,29,.3);border-radius:10px;opacity:.8;transition:opacity .12s,background .12s,border-color .12s}
+.acordes .acDepois .ac{font-size:24px}
+.acordes .acDepois.ja{opacity:1;background:#F2C14E;border:2px solid #26241D}
+.acordes .rot{font-size:12px;color:var(--tinta-2);line-height:1}
+.acordes .quando{font-size:12px;color:var(--tinta-2);line-height:1.1}
+.acordes:has(.acDepois .diag){flex-wrap:nowrap}
+.acordes .acAgora,.acordes .acDepois{min-width:0}
+.acordes .acDepois .quando{max-width:76px}
+@media (max-width:420px){.acordes{gap:6px;margin:0 0 10px}.acordes .diag{width:84px}.acordes .acDepois .diag{width:60px}.acordes .ac{font-size:26px}.acordes .acDepois .ac{font-size:21px}.acordes .acAgora,.acordes .acDepois{gap:5px}.acordes .acDepois{padding:4px 5px}}
 .corpo{width:100%;display:flex;justify-content:center}
 /* dedilhado: as 6 cordas (1ª em cima, como na tablatura) com a ficha do dedo */
 .cordas{display:flex;flex-direction:column;justify-content:space-between;width:100%;height:150px;padding:6px 0}
@@ -1533,18 +1543,29 @@ let ultimoCab = '';
 function cabecalho(L, b) {
   const prog = L.prog, box = $('#exAcorde');
   if (!prog) { box.innerHTML = ''; ultimoCab = ''; return; }
-  const agora = prog[mod(b, prog.length)], depois = prog[mod(b + 1, prog.length)];
+  const agora = prog[mod(b, prog.length)];
+  // o próximo acorde DIFERENTE e em quantos compassos ele chega
+  let depois = null, dist = 0;
+  for (let k = 1; k <= prog.length; k++) { const p = prog[mod(b + k, prog.length)]; if (p !== agora) { depois = p; dist = k; break; } }
   const diag = S.cfg.diagrama && L.modulo !== 'solo' && !L.semDiagrama;
-  const chave = L.modulo + agora + depois + prog.length + diag;
+  const chave = L.modulo + agora + depois + dist + diag + !!L.escala;
   if (chave === ultimoCab) return; ultimoCab = chave;
+  const quando = dist > 1 ? `<small class="quando">em ${dist} compassos</small>` : `<small class="quando">no próximo compasso</small>`;
   if (L.modulo === 'solo' && !ACORDES[agora]) {
-    box.innerHTML = `<div class="acTxt"><span class="ac">${agora}ª corda</span><span class="fn">casas 5 a 8</span></div>${prog.length > 1 ? `<span class="prox">depois: ${depois}ª</span>` : ''}`;
+    box.innerHTML = `<div class="acAgora"><div class="acTxt"><small class="rot">agora</small><span class="ac">${agora}ª corda</span><span class="fn">casas 5 a 8</span></div></div>`
+      + (depois ? `<div class="acDepois"><div class="acTxt"><small class="rot">depois</small><span class="ac">${depois}ª corda</span>${quando}</div></div>` : '');
   } else {
     const f = ACORDES[agora].f;
-    box.innerHTML = `${diag ? diagrama(agora) : ''}<div class="acTxt"><span class="ac f-${f}">${nomeAc(agora)}</span><span class="fn">${FUNCAO[f]}${diag ? ' · ' + FORMAS[agora][0] : ''}</span></div>`
+    box.innerHTML = `<div class="acAgora">${diag ? diagrama(agora) : ''}<div class="acTxt"><small class="rot">agora</small><span class="ac f-${f}">${nomeAc(agora)}</span><span class="fn">${FUNCAO[f]}</span></div></div>`
       + (L.escala ? braco(agora) : '')
-      + (prog.length > 1 ? `<span class="prox">depois: ${nomeAc(depois)}</span>` : '');
+      + (depois ? `<div class="acDepois">${diag ? diagrama(depois, 74) : ''}<div class="acTxt"><small class="rot">depois</small><span class="ac f-${ACORDES[depois].f}">${nomeAc(depois)}</span>${quando}</div></div>` : '');
   }
+}
+// no último tempo antes da troca, o "depois" acende: hora de mudar a mão
+function avisoTroca(R, b, s) {
+  const el = document.querySelector('#exAcorde .acDepois'); if (!el) return;
+  const prog = R.prog, agora = prog[mod(b, prog.length)], prox = prog[mod(b + 1, prog.length)];
+  el.classList.toggle('ja', prox !== agora && s >= R.G - R.pulso);
 }
 const visor = (v, rot) => `${v}<small>${rot}</small>`;
 function pulsoCombo() { const e = $('#exCombo'); e.classList.remove('pulso'); void e.offsetWidth; e.classList.add('pulso'); }
@@ -1569,6 +1590,7 @@ function desenhar() {
   const pad = R.padBar.get(b) || R.cur;
   const extra = { ativo: s, ctx: ctxDe(R, b), fb: R.fbBar === b || R.fbBar === b - 1 ? R.fb : null };
   cabecalho(R, b);
+  if (R.prog) avisoTroca(R, b, s);
   let txt = '', cls = '';
   let mostra = pad;
   if (R.mut && vt >= R.mut.aviso) {
