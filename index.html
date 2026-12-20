@@ -113,6 +113,10 @@ header.top h1{font-size:34px;flex:1;color:var(--serig);font-weight:900}
 .visores{display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 14px}
 .janela{background:var(--papel);border-radius:12px;padding:12px 8px 10px;box-shadow:inset 0 3px 0 rgba(0,0,0,.14);position:relative;user-select:none}
 .setas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.setas.g16{row-gap:14px}
+.setas.g16 .cel svg{max-width:46px}
+.cel.sub .lb{font-size:16px;opacity:.7}
+.mini.g16{row-gap:3px}
 .cel{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px 0 4px}
 .cel .led{width:13px;height:13px;border-radius:50%;background:#CFC5AC;margin-bottom:8px;box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
 .cel.ativo .led{background:var(--led-r);box-shadow:0 0 10px var(--led-r)}
@@ -176,6 +180,8 @@ header.top h1{font-size:34px;flex:1;color:var(--serig);font-weight:900}
 .pad{border:0;border-radius:10px;background:var(--serig);padding:9px 8px 7px;box-shadow:0 4px 0 rgba(0,0,0,.28);color:var(--tinta)}
 .pad.on{outline:4px solid var(--ink);outline-offset:2px}
 .pad .rot{font:800 15px/1 var(--disp);margin-top:5px}
+.pads .grupo{grid-column:1/-1;margin:8px 0 -2px;font:700 17px/1 var(--disp);color:var(--ink);opacity:.8}
+.pads .grupo:first-child{margin-top:0}
 .chave{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chave button{border:0;border-radius:6px;padding:8px 12px;background:rgba(0,0,0,.16);font-weight:600;font-size:15px}
 .chave button.on{background:var(--ink);color:var(--cor)}
@@ -339,7 +345,8 @@ const S = (() => {
   s = s || {};
   s.xp = s.xp || 0; s.dias = s.dias || {}; s.lic = s.lic || {}; s.hist = s.hist || [];
   s.cfg = Object.assign({ mic: true, lat: null, thr: null, vol: 0.7, meta: 10, liberar: false }, s.cfg || {});
-  s.livre = Object.assign({ pad: 0, bpm: 70, aviso: 1 }, s.livre || {});
+  s.livre = Object.assign({ pad: 'ap1', bpm: 70, aviso: 1 }, s.livre || {});
+  if (typeof s.livre.pad === 'number') s.livre.pad = 'ap' + (s.livre.pad + 1);
   s.comboMax = s.comboMax || 0;
   return s;
 })();
@@ -368,32 +375,79 @@ const PADROES = [
   [1, 0, 1, 0, 1, 0, 0, 0],
   [1, 0, 0, 0, 1, 0, 1, 0],
 ];
-const nomeCasa = s => s % 2 ? `o “e” do ${(s >> 1) + 1}` : `o ${(s >> 1) + 1}`;
+/* Biblioteca de levadas: os 6 da apostila + as pesquisadas (20/12/2026, fontes no PROJETO.md §12).
+   Só entra o que cabe em colcheias de 4/4; semicolcheia, 6/8 e tercina ficam para a grade da F2. */
+const BIBLIOTECA = [
+  ...PADROES.map((h, i) => ({ id: 'ap' + (i + 1), nome: 'Padrão ' + (i + 1), grupo: 'Apostila', h })),
+  { id: 'quatro', nome: 'Quatro descidas', grupo: 'Pop e folk', h: [1, 0, 1, 0, 1, 0, 1, 0] },
+  { id: 'balada', nome: 'Balada', grupo: 'Pop e folk', h: [1, 0, 1, 0, 1, 0, 1, 1] },
+  { id: 'boom', nome: 'Boom-chick', grupo: 'Pop e folk', h: [1, 0, 1, 1, 1, 0, 1, 1] },
+  { id: 'comum', nome: 'A mais comum', grupo: 'Pop e folk', h: [1, 0, 1, 1, 0, 1, 1, 1] },
+  { id: 'sem3', nome: 'Sem o “e” do 3', grupo: 'Pop e folk', h: [1, 1, 1, 1, 1, 0, 1, 1] },
+  { id: 'cheio', nome: 'Pêndulo cheio', grupo: 'Pop e folk', h: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { id: 'tresillo', nome: 'Tresillo', grupo: 'Contratempo', h: [1, 0, 0, 1, 0, 0, 1, 0] },
+  { id: 'ska', nome: 'Ska', grupo: 'Contratempo', h: [0, 1, 0, 1, 0, 1, 0, 1] },
+  { id: 'reggae', nome: 'Reggae', grupo: 'Contratempo', h: [0, 0, 1, 0, 0, 0, 1, 0] },
+  // grade de 16 (1 e & a): par = ↓, ímpar = ↑
+  { id: 'galope', nome: 'Galope', grupo: 'Semicolcheia', h: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1] },
+  { id: 'trote', nome: 'Trote', grupo: 'Semicolcheia', h: [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0] },
+  { id: 'puxada', nome: 'Puxada do 3', grupo: 'Semicolcheia', h: [1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 0] },
+  { id: 'semi', nome: 'Semicolcheias', grupo: 'Semicolcheia', h: Array(16).fill(1) },
+];
+const LEV = Object.fromEntries(BIBLIOTECA.map(p => [p.id, p]));
+// grade de 16 = semicolcheias, contadas 1 e & a
+const nomeCasa = (s, G = 8) => {
+  if (G !== 16) return s % 2 ? `o “e” do ${(s >> 1) + 1}` : `o ${(s >> 1) + 1}`;
+  const t = (s >> 2) + 1, k = s % 4;
+  return k ? `o “${['', 'e', '&', 'a'][k]}” do ${t}` : `o ${t}`;
+};
+const rotulo = (s, G) => G === 16 ? (s % 4 ? ['', 'e', '&', 'a'][s % 4] : String((s >> 2) + 1)) : ROTULOS[s];
 const AVISOS = { 2: 'Aviso de 2 compassos', 1: 'Aviso de 1 compasso', 0.5: 'Aviso de meio compasso', 0: 'Surpresa: sem aviso' };
 
-function licMut(id, base, o) {
-  return Object.assign({ id, nome: `A partir do padrão ${base + 1}`, tipo: 'mut', base: PADROES[base] }, o);
+function licFixa(id, lev, o) { return Object.assign({ id, nome: LEV[lev].nome, tipo: 'fixo', base: LEV[lev].h, lev }, o); }
+function licMut(id, lev, o) { return Object.assign({ id, nome: LEV[lev].nome, tipo: 'mut', base: LEV[lev].h, lev }, o); }
+function licSeq(id, levs, o) {
+  return Object.assign({ id, tipo: 'seq', seq: levs.map(k => LEV[k].h), seqNomes: levs.map(k => LEV[k].nome), base: LEV[levs[0]].h, K: levs.length - 1, chefe: true }, o);
 }
 const UNIDADES = [
   { id: 'u1', cor: '#E3B23C', ink: '#2A2414', nome: 'Pêndulo', sub: 'Os 6 padrões da apostila, sem mudanças', licoes: [
-    ...PADROES.map((p, i) => ({ id: 'u1-' + (i + 1), nome: 'Padrão ' + (i + 1), tipo: 'fixo', base: p, bpm0: 60, alvo: 72, metaLimpos: 4 })),
-    { id: 'u1-chefe', nome: 'Chefe: os seis seguidos', tipo: 'seq', seq: PADROES, base: PADROES[0], aviso: 2, N: 2, K: PADROES.length - 1, bpm0: 60, alvo: 72, chefe: true },
+    ...PADROES.map((p, i) => licFixa('u1-' + (i + 1), 'ap' + (i + 1), { bpm0: 60, alvo: 72, metaLimpos: 4 })),
+    licSeq('u1-chefe', ['ap1', 'ap2', 'ap3', 'ap4', 'ap5', 'ap6'], { nome: 'Chefe: os seis seguidos', aviso: 2, N: 2, bpm0: 60, alvo: 72 }),
+  ] },
+  { id: 'u6', cor: '#E27D9B', ink: '#2B0F18', nome: 'Pop e folk', sub: 'As levadas que mais aparecem nas músicas, sem mudanças', licoes: [
+    ...['quatro', 'balada', 'boom', 'comum', 'sem3', 'cheio'].map((k, i) => licFixa('u6-' + (i + 1), k, { bpm0: 60, alvo: 80, metaLimpos: 4 })),
+    licSeq('u6-chefe', ['quatro', 'balada', 'boom', 'comum', 'sem3', 'cheio'], { nome: 'Chefe: do quatro ao cheio', aviso: 2, N: 2, bpm0: 64, alvo: 84 }),
   ] },
   { id: 'u2', cor: '#8CCFB4', ink: '#163A2E', nome: 'Aviso longo', sub: 'A seta pisca 2 compassos antes de mudar', aviso: 2, licoes: [
-    ...[0, 1, 2, 4].map((b, i) => licMut('u2-' + (i + 1), b, { aviso: 2, N: 4, K: 3, bpm0: 60, alvo: 76 })),
-    licMut('u2-chefe', 5, { nome: 'Chefe: 5 mudanças', aviso: 2, N: 3, K: 5, bpm0: 64, alvo: 80, chefe: true }),
+    ...['ap1', 'ap3', 'quatro', 'balada'].map((k, i) => licMut('u2-' + (i + 1), k, { aviso: 2, N: 4, K: 3, bpm0: 60, alvo: 76 })),
+    licMut('u2-chefe', 'comum', { nome: 'Chefe: 5 mudanças', aviso: 2, N: 3, K: 5, bpm0: 64, alvo: 80, chefe: true }),
   ] },
   { id: 'u3', cor: '#3F6FB5', ink: '#F4ECD8', nome: 'Aviso curto', sub: 'A seta pisca 1 compasso antes', aviso: 1, licoes: [
-    ...[1, 2, 3, 5].map((b, i) => licMut('u3-' + (i + 1), b, { aviso: 1, N: 3, K: 4, bpm0: 64, alvo: 84 })),
-    licMut('u3-chefe', 3, { nome: 'Chefe: 6 mudanças', aviso: 1, N: 3, K: 6, bpm0: 66, alvo: 88, chefe: true }),
+    ...['ap2', 'ap4', 'boom', 'comum'].map((k, i) => licMut('u3-' + (i + 1), k, { aviso: 1, N: 3, K: 4, bpm0: 64, alvo: 84 })),
+    licMut('u3-chefe', 'sem3', { nome: 'Chefe: 6 mudanças', aviso: 1, N: 3, K: 6, bpm0: 66, alvo: 88, chefe: true }),
+  ] },
+  { id: 'u7', cor: '#8A6BC1', ink: '#F4ECD8', nome: 'Contratempo', sub: 'O peso sai do 1: tresillo, ska e reggae', licoes: [
+    licFixa('u7-1', 'tresillo', { bpm0: 64, alvo: 84, metaLimpos: 4 }),
+    licFixa('u7-2', 'reggae', { bpm0: 64, alvo: 80, metaLimpos: 4 }),
+    licFixa('u7-3', 'ska', { bpm0: 64, alvo: 84, metaLimpos: 4 }),
+    licMut('u7-4', 'tresillo', { aviso: 1, N: 3, K: 4, bpm0: 64, alvo: 84 }),
+    licSeq('u7-chefe', ['tresillo', 'comum', 'reggae', 'ska'], { nome: 'Chefe: do Brasil à Jamaica', aviso: 1, N: 3, bpm0: 66, alvo: 84 }),
+  ] },
+  { id: 'u8', cor: '#B9C94A', ink: '#232A08', nome: 'Semicolcheia', sub: 'A grade dobra: 1 e & a em cada tempo, duas fileiras de setas', licoes: [
+    licFixa('u8-1', 'galope', { bpm0: 56, alvo: 72, metaLimpos: 4 }),
+    licFixa('u8-2', 'trote', { bpm0: 56, alvo: 72, metaLimpos: 4 }),
+    licFixa('u8-3', 'puxada', { bpm0: 56, alvo: 76, metaLimpos: 4 }),
+    licFixa('u8-4', 'semi', { bpm0: 52, alvo: 68, metaLimpos: 4 }),
+    licMut('u8-5', 'puxada', { aviso: 1, N: 3, K: 4, bpm0: 56, alvo: 76 }),
+    licSeq('u8-chefe', ['galope', 'trote', 'puxada'], { nome: 'Chefe: galope, trote e puxada', aviso: 1, N: 3, bpm0: 58, alvo: 76 }),
   ] },
   { id: 'u4', cor: '#EE7B3A', ink: '#2B1408', nome: 'Meio compasso', sub: 'O aviso chega no 3 do compasso anterior', aviso: 0.5, licoes: [
-    ...[0, 2, 4, 3].map((b, i) => licMut('u4-' + (i + 1), b, { aviso: 0.5, N: 3, K: 4, bpm0: 68, alvo: 88 })),
-    licMut('u4-chefe', 5, { nome: 'Chefe: 6 mudanças', aviso: 0.5, N: 3, K: 6, bpm0: 70, alvo: 92, chefe: true }),
+    ...['ap5', 'tresillo', 'balada', 'ska'].map((k, i) => licMut('u4-' + (i + 1), k, { aviso: 0.5, N: 3, K: 4, bpm0: 68, alvo: 88 })),
+    licMut('u4-chefe', 'comum', { nome: 'Chefe: 6 mudanças', aviso: 0.5, N: 3, K: 6, bpm0: 70, alvo: 92, chefe: true }),
   ] },
   { id: 'u5', cor: '#9B2F3A', ink: '#F4ECD8', nome: 'Surpresa', sub: 'Muda sem avisar: reaja no compasso', aviso: 0, licoes: [
-    ...[2, 3, 4, 5].map((b, i) => licMut('u5-' + (i + 1), b, { aviso: 0, N: 3, K: 5, bpm0: 70, alvo: 96 })),
-    licMut('u5-chefe', 1, { nome: 'Chefe: 8 surpresas', aviso: 0, N: 3, K: 8, bpm0: 72, alvo: 100, chefe: true }),
+    ...['ap6', 'boom', 'reggae', 'cheio'].map((k, i) => licMut('u5-' + (i + 1), k, { aviso: 0, N: 3, K: 5, bpm0: 70, alvo: 96 })),
+    licMut('u5-chefe', 'tresillo', { nome: 'Chefe: 8 surpresas', aviso: 0, N: 3, K: 8, bpm0: 72, alvo: 100, chefe: true }),
   ] },
 ];
 const TODAS = UNIDADES.flatMap(u => u.licoes.map(l => Object.assign(l, { unid: u.id })));
@@ -411,7 +465,11 @@ const TEORIA = [
   ['A puxada do padrão 4', 'O ↑ azul no “e” do 3 antecipa o 4 e empurra o compasso para frente. É a semente das levadas pop com balanço.'],
   ['Contra a bateria', 'No pop e no rock, a caixa da bateria bate no 2 e no 4 (o backbeat). Quando sua levada acentua o 2 e o 4, ela conversa com a bateria.'],
   ['Takadimi', 'Músicos contam a subdivisão com sílabas fixas: ta-di para colcheias, ta-ka-di-mi para semicolcheias. Cada posição do tempo tem sempre o mesmo nome — como o seu “1 e 2 e”.'],
-  ['Vem aí: o tresillo', 'Toque só nas casas 1, “e” do 2 e 4: é o 3+3+2, a célula do baião, do forró e de muito pop atual. Ela abre a próxima fase.'],
+  ['O tresillo', 'Toque só no 1, no “e” do 2 e no 4: são 8 colcheias divididas em 3+3+2. É a célula do baião, do forró e de muito pop atual.'],
+  ['A levada mais comum', '↓ ↓↑ ↑↓↑: o 3 fica em branco e a mão sobe no “e” do 3 sem ter descido. Esse buraco no 3 é o que dá o balanço de tanta música pop e folk.'],
+  ['Semicolcheia', 'Cada tempo agora tem quatro casas: 1 e & a. A mão continua no pêndulo, só que duas vezes mais rápida: desce no 1 e no &, sobe no e e no a. A seta verde da sua apostila é um ↑ que soa.'],
+  ['Boom-chick', 'Na música country o polegar faz o baixo no 1 e no 3 (o “boom”) e a mão bate o acorde no 2 e no 4 (o “chick”). Com o ↑ depois do chick vira boom-chick-a.'],
+  ['Ska e reggae', 'Os dois moram no contratempo. O ska bate nos quatro “e”, rápido. O reggae, mais lento, deixa o 1 e o 3 vazios para o baixo e corta o acorde no 2 e no 4.'],
   ['Por que mudar o padrão?', 'Praticar variando parece pior na hora, mas costuma fixar melhor do que repetir sempre igual. Por isso o app troca a seta quando você está confortável.'],
 ];
 
@@ -574,12 +632,13 @@ function iniciar(cfg) {
   // cfg: { lic, modo: 'licao'|'livre'|'demo'|'calib', bpm, aviso, N, K, base, seq, tipo, metaLimpos }
   parar(true);
   const c = audio();
-  const casa = 30 / cfg.bpm;               // colcheia
+  const G = cfg.base.length;               // 8 = colcheias, 16 = semicolcheias
+  const casa = (G === 16 ? 15 : 30) / cfg.bpm;
   const R = RUN = Object.assign({
-    on: true, casa, comp: casa * 8, t0: c.currentTime + 0.25 + casa * 8, prox: -8,
-    cur: cfg.base.slice(), padBar: new Map(), mut: null, ultMut: null, ultCasa: -1, seqI: 0,
+    on: true, G, casa, comp: casa * G, t0: c.currentTime + 0.25 + casa * G, prox: -G,
+    cur: cfg.base.slice(), n0: cfg.base.reduce((a, v) => a + v, 0), padBar: new Map(), mut: null, ultMut: null, ultCasa: -1, seqI: 0,
     fila: [], ons: [], resBar: new Map(), streak: 0, limposTot: 0, mutCount: 0, mutOk: 0, mutQuebrou: 0,
-    nCasas: 0, nOk: 0, devs: [], combo: 0, comboMax: 0, xp: 0, fb: Array(8).fill(''), fbBar: -9,
+    nCasas: 0, nOk: 0, devs: [], combo: 0, comboMax: 0, xp: 0, fb: Array(G).fill(''), fbBar: -9,
     fimBar: null, fimMotivo: null, inicioMs: performance.now(), mic: cfg.modo !== 'demo' && cfg.modo !== 'calib' && S.cfg.mic && !!MIC.node,
     lat: S.cfg.lat != null ? S.cfg.lat : latPadrao(), erroMsg: null, erroAte: 0, sessGtr: novaSessao(A.gtrBus), sessClk: novaSessao(A.clickBus),
   }, cfg);
@@ -623,7 +682,7 @@ function tick() {
 
 // agenda a casa i; devolve false se a sessão acabou
 function agendar(R, i) {
-  const b = Math.floor(i / 8), s = mod(i, 8), t = tCasa(R, i);
+  const b = Math.floor(i / R.G), s = mod(i, R.G), t = tCasa(R, i);
   if (s === 0 && b >= 0) {
     if (R.fimBar != null && b >= R.fimBar) { setTimeout(() => terminar(R), Math.max(0, (t - audio().currentTime) * 1000)); return false; }
     if (!R.mic && b > 0 && R.modo !== 'demo' && R.modo !== 'calib') aposCompasso(R, b - 1, true);
@@ -633,7 +692,7 @@ function agendar(R, i) {
     }
     R.padBar.set(b, R.cur);
   }
-  if (s % 2 === 0) clique(t, s === 0, R.sessClk);
+  if (s % (R.G / 4) === 0) clique(t, s === 0, R.sessClk);
   if (b < 0) return true;
   const pad = R.padBar.get(b);
   if (R.modo === 'demo' && pad[s]) batida(t, s % 2 ? 'up' : 'down', R.sessGtr);
@@ -668,12 +727,12 @@ function avaliarCasa(R, sl) {
     if (dentro.length) {
       const dev = dentro[0].c - sl.t; R.devs.push(dev); ok = true;
       nota = Math.abs(dev) <= 0.035 ? 'p' : 'b';
-    } else { ok = false; nota = 'x'; erroAviso(R, cel.length ? `Fora do tempo em ${nomeCasa(sl.s)}` : `Faltou ${nomeCasa(sl.s)}`); }
+    } else { ok = false; nota = 'x'; erroAviso(R, cel.length ? `Fora do tempo em ${nomeCasa(sl.s, R.G)}` : `Faltou ${nomeCasa(sl.s, R.G)}`); }
   } else {
     ok = !cel.length; nota = ok ? '' : 'x';
-    if (!ok) erroAviso(R, `A seta branca soou: ${nomeCasa(sl.s)}`);
+    if (!ok) erroAviso(R, `A seta branca soou: ${nomeCasa(sl.s, R.G)}`);
   }
-  if (sl.b !== R.fbBar) { R.fb = Array(8).fill(''); R.fbBar = sl.b; }
+  if (sl.b !== R.fbBar) { R.fb = Array(R.G).fill(''); R.fbBar = sl.b; }
   R.fb[sl.s] = nota;
   R.nCasas++;
   if (ok) {
@@ -682,7 +741,7 @@ function avaliarCasa(R, sl) {
     if (R.combo % 8 === 0) pulsoCombo();
   } else R.combo = 0;
   const rb = R.resBar.get(sl.b) || { n: 0, ok: 0 }; rb.n++; if (ok) rb.ok++; R.resBar.set(sl.b, rb);
-  if (sl.s === 7) aposCompasso(R, sl.b, rb.ok === rb.n);
+  if (sl.s === R.G - 1) aposCompasso(R, sl.b, rb.ok === rb.n);
 }
 
 function erroAviso(R, msg) { R.erroMsg = msg; R.erroAte = performance.now() + 1400; }
@@ -717,10 +776,12 @@ function planejarMut(R, b) {
     R.seqI++; g = R.seq[R.seqI].slice();
     casas = g.map((v, s) => v !== R.cur[s] ? s : -1).filter(s => s >= 0);
   } else {
+    // a densidade anda perto da do padrão de partida, para a levada não perder a cara
     const n = R.cur.reduce((a, v) => a + v, 0);
-    let cand = [1, 2, 3, 4, 5, 6, 7].filter(s => s !== R.ultCasa);
-    if (n >= 5) cand = cand.filter(s => R.cur[s]);
-    else if (n <= 1) cand = cand.filter(s => !R.cur[s]);
+    const lo = Math.max(1, R.n0 - 3), hi = Math.min(R.G, Math.max(5, R.n0 + 1));
+    let cand = R.cur.map((v, s) => s).filter(s => s > 0 && s !== R.ultCasa);
+    if (n >= hi) cand = cand.filter(s => R.cur[s]);
+    else if (n <= lo) cand = cand.filter(s => !R.cur[s]);
     const s = rnd(cand); R.ultCasa = s;
     g = R.cur.slice(); g[s] ^= 1; casas = [s];
   }
@@ -741,15 +802,17 @@ const SETA_BAIXO = 'M14 4 L26 4 L26 44 L35 44 L20 68 L5 44 L14 44 Z';
 const SETA_CIMA = 'M20 4 L35 28 L26 28 L26 68 L14 68 L14 28 L5 28 Z';
 const svgSeta = s => `<svg viewBox="0 0 40 72" aria-hidden="true"><path d="${s % 2 ? SETA_CIMA : SETA_BAIXO}"/></svg>`;
 let CELS = [];
-function montarSetas() {
+// na grade de 16 as setas quebram em duas fileiras de 8 (tempos 1–2 em cima, 3–4 embaixo)
+function montarSetas(G = 8) {
   const box = $('#setas'); box.innerHTML = ''; CELS = [];
-  for (let s = 0; s < 8; s++) {
-    const c = el('div', 'cel', `<span class="led"></span>${svgSeta(s)}<span class="lb">${ROTULOS[s]}</span><span class="fb"></span>`);
+  box.classList.toggle('g16', G === 16);
+  for (let s = 0; s < G; s++) {
+    const c = el('div', 'cel' + (G === 16 && s % 4 ? ' sub' : ''), `<span class="led"></span>${svgSeta(s)}<span class="lb">${rotulo(s, G)}</span><span class="fb"></span>`);
     box.appendChild(c); CELS.push(c);
   }
 }
 function pintar(pad, extra = {}) {
-  for (let s = 0; s < 8; s++) {
+  for (let s = 0; s < CELS.length; s++) {
     const c = CELS[s];
     c.classList.toggle('hit', !!pad[s]);
     c.classList.toggle('ativo', extra.ativo === s);
@@ -769,10 +832,10 @@ function desenhar() {
   const c = audio();
   const vt = c.currentTime - (c.outputLatency || 0);
   const i = Math.floor((vt - R.t0) / R.casa + 0.02);
-  const b = Math.floor(i / 8), s = mod(i, 8);
+  const b = Math.floor(i / R.G), s = mod(i, R.G);
   const cont = $('#contagem');
   if (vt < R.t0) {
-    if (i >= -8) { cont.classList.add('on'); cont.textContent = (s >> 1) + 1; }
+    if (i >= -R.G) { cont.classList.add('on'); cont.textContent = Math.floor(s / (R.G / 4)) + 1; }
     pintar(R.cur);
     return;
   }
@@ -787,8 +850,8 @@ function desenhar() {
     if (fase) { mostra = pad.slice(); for (const k of R.mut.casas) mostra[k] = R.mut.g[k]; }
     const quando = b + 1 === R.mut.bar ? 'No próximo compasso' : 'Daqui a 2 compassos';
     txt = R.tipo === 'seq' && R.mut.casas.length !== 1
-      ? `${quando}: padrão ${R.seqI + 1}`
-      : `${quando}: ${R.mut.casas.map(k => nomeCasa(k)).join(', ')} ${R.mut.g[R.mut.casas[0]] ? 'passa a soar' : 'fica em branco'}`;
+      ? `${quando}: ${R.seqNomes ? R.seqNomes[R.seqI] : 'padrão ' + (R.seqI + 1)}`
+      : `${quando}: ${R.mut.casas.map(k => nomeCasa(k, R.G)).join(', ')} ${R.mut.g[R.mut.casas[0]] ? 'passa a soar' : 'fica em branco'}`;
     cls = 'on';
   } else if (R.ultMut && R.ultMut.bar === b) {
     extra.mudou = R.ultMut.casas;
@@ -865,7 +928,7 @@ function knob(aviso, ink) {
     <span>aviso</span></div>`;
 }
 
-function miniPad(h) { return `<div class="mini">${h.map((v, s) => `<span class="${v ? 'h' : ''}">${svgSeta(s)}</span>`).join('')}</div>`; }
+function miniPad(h) { return `<div class="mini${h.length === 16 ? ' g16' : ''}">${h.map((v, s) => `<span class="${v ? 'h' : ''}">${svgSeta(s)}</span>`).join('')}</div>`; }
 const ledsEst = e => `<span class="leds">${[0, 1, 2].map(k => `<i class="${k < e ? 'on' : ''}"></i>`).join('')}</span>`;
 
 function rTrilha() {
@@ -913,7 +976,8 @@ function abrirLicao(l) {
 }
 function abrirLivre() {
   const lv = S.livre;
-  ALVO = { id: 'livre', nome: 'Bancada', modo: 'livre', base: PADROES[lv.pad], bpm: lv.bpm,
+  const lev = LEV[lv.pad] || LEV.ap1;
+  ALVO = { id: 'livre', nome: 'Bancada: ' + lev.nome, modo: 'livre', base: lev.h, bpm: lv.bpm,
     tipo: lv.aviso == null ? 'fixo' : 'mut', aviso: lv.aviso == null ? 1 : lv.aviso, N: 4, K: Infinity, metaLimpos: Infinity };
   telaPronto();
 }
@@ -921,8 +985,8 @@ function abrirLivre() {
 function metaTexto(L) {
   if (L.modo === 'livre') return L.tipo === 'fixo' ? 'Padrão parado, sem mudanças. Toque até cansar.' : `Uma seta muda a cada 4 compassos limpos. ${AVISOS[L.aviso]}.`;
   if (L.tipo === 'fixo') return S.cfg.mic ? `Toque ${L.metaLimpos} compassos limpos.` : 'Toque 8 compassos.';
-  if (L.tipo === 'seq') return `Passe pelos 6 padrões, um depois do outro. ${AVISOS[L.aviso]}.`;
-  return `Aguente ${L.K} mudanças de seta. ${AVISOS[L.aviso]}. O 1 sempre soa.`;
+  if (L.tipo === 'seq') return `Passe pelas ${L.seq.length} levadas, uma depois da outra: ${L.seqNomes.join(', ')}. ${AVISOS[L.aviso]}.`;
+  return `Aguente ${L.K} mudanças de seta. ${AVISOS[L.aviso]}. O 1 nunca muda.`;
 }
 
 function corDe(L) {
@@ -941,7 +1005,7 @@ function telaPronto() {
   ir('ex');
   const k = corDe(L), ped = $('#exPedal');
   ped.style.setProperty('--cor', k.cor); ped.style.setProperty('--ink', k.ink);
-  montarSetas(); pintar(L.base);
+  montarSetas(L.base.length); pintar(L.base);
   $('#exNome').textContent = L.nome;
   $('#exBpm').innerHTML = visor(L.bpm, 'bpm');
   ultimoCombo = -1; $('#exCombo').innerHTML = visor(0, 'combo');
@@ -1087,9 +1151,11 @@ function proximaLicao(id) { const i = TODAS.findIndex(l => l.id === id); return 
 function rLivre() {
   const lv = S.livre;
   const pads = $('#livrePads'); pads.innerHTML = '';
-  PADROES.forEach((h, i) => {
-    const b = el('button', 'pad' + (lv.pad === i ? ' on' : ''), `${miniPad(h)}<div class="rot">Padrão ${i + 1}</div>`);
-    b.onclick = () => { lv.pad = i; salvar(); rLivre(); };
+  let grupo = '';
+  BIBLIOTECA.forEach(p => {
+    if (p.grupo !== grupo) { grupo = p.grupo; pads.appendChild(el('p', 'grupo', grupo)); }
+    const b = el('button', 'pad' + (lv.pad === p.id ? ' on' : ''), `${miniPad(p.h)}<div class="rot">${p.nome}</div>`);
+    b.onclick = () => { lv.pad = p.id; salvar(); rLivre(); };
     pads.appendChild(b);
   });
   $('#livreBpm').value = lv.bpm; $('#livreBpmTxt').innerHTML = visor(lv.bpm, 'bpm');
