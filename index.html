@@ -114,6 +114,7 @@ header.top h1{font-size:34px;flex:1;color:var(--serig);font-weight:900}
 .janela{background:var(--papel);border-radius:12px;padding:12px 8px 10px;box-shadow:inset 0 3px 0 rgba(0,0,0,.14);position:relative;user-select:none}
 .setas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
 .setas.g16{row-gap:14px}
+.setas.g6{grid-template-columns:repeat(6,1fr)}
 .setas.g16 .cel svg{max-width:46px}
 .cel.sub .lb{font-size:16px;opacity:.7}
 .mini.g16{row-gap:3px}
@@ -218,6 +219,37 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
   .footswitch::after{inset:16px}
 }
 @media (prefers-reduced-motion:reduce){ .cel.aviso .led{animation:none} .pulso{animation:none} }
+/* seletor de faixas: a chave de canal do amplificador */
+.seletor{display:flex;background:#1C1B18;border-radius:12px;padding:5px;margin:0 0 18px;box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
+.seletor button{flex:1;border:0;background:transparent;color:#B9B29E;font:800 19px/1 var(--disp);padding:11px 4px 10px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.seletor button i{width:9px;height:9px;border-radius:50%;background:var(--led-off)}
+.seletor button.on{background:#3A3830;color:var(--serig)}
+.seletor button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
+.treinoDia{margin:0 0 14px}
+.treinoDia .btn{width:100%;background:var(--led-a);color:#2A2414;box-shadow:0 4px 0 #9A6A0C}
+.treinoDia p{margin:6px 2px 0;font-size:14px;color:#B9B29E}
+/* cabeçalho da janela: acorde e função */
+.acordes{display:flex;align-items:baseline;gap:10px;margin:0 6px 10px}
+.acordes:empty{display:none}
+.acordes .ac{font:800 30px/1 var(--disp);color:var(--tinta)}
+.acordes .f-T{color:#1E7A3E} .acordes .f-S{color:#A9700E} .acordes .f-D{color:#B8322A}
+.acordes .fn{font-size:14px;color:var(--tinta-2)}
+.acordes .prox{margin-left:auto;font:700 16px/1 var(--disp);color:var(--tinta-2)}
+.corpo{width:100%;display:flex;justify-content:center}
+/* dedilhado: as 6 cordas (1ª em cima, como na tablatura) com a ficha do dedo */
+.cordas{display:flex;flex-direction:column;justify-content:space-between;width:100%;height:150px;padding:6px 0}
+.cordas .fio{position:relative;display:block;height:2px;background:#A39678;font-style:normal}
+.cordas .fio:nth-child(n+4){height:3px}
+.ficha{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font:800 16px/1 var(--disp);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.d-p{background:#7A4A2A} .d-i{background:#2F5FA6} .d-m{background:#2E8A4E} .d-a{background:#7B4FA0}
+/* solos: o dedo e a casa */
+.dedo{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 6px}
+.dedo b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 23px/1 var(--disp);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.dedo small{font-size:12px;color:var(--tinta-2);white-space:nowrap}
+.dedo.vazio{height:68px}
+.f1 b,.mini .f1{background:#2F5FA6} .f2 b,.mini .f2{background:#2E8A4E} .f3 b,.mini .f3{background:#C7871A} .f4 b,.mini .f4{background:#B8322A}
+.mini.txt span{display:grid;place-items:center;height:15px;border-radius:3px;font:800 10px/1 var(--disp);color:#fff;background:transparent}
+.mini.txt span:empty::before{content:'';width:4px;height:4px;border-radius:50%;background:#B5AA90}
 </style>
 
 <div id="app">
@@ -234,7 +266,9 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
     <span class="visor verde" id="anelTxt">0<small>min</small></span>
     <div class="escada" id="escada"></div>
   </div>
-  <p class="placaTxt" id="metaSub" style="margin:-10px 0 18px;font-size:15px"></p>
+  <p class="placaTxt" id="metaSub" style="margin:-10px 0 14px;font-size:15px"></p>
+  <div class="treinoDia" id="treinoDia"></div>
+  <div class="seletor" id="faixas" role="tablist" aria-label="Faixas"></div>
   <div id="trilha"></div>
 </main>
 
@@ -251,6 +285,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
       <span class="visor verde" id="exMic">mic<small>confere</small></span>
     </div>
     <div class="janela">
+      <div class="acordes" id="exAcorde"></div>
       <div class="setas" id="setas"></div>
       <div class="contagem" id="contagem">1</div>
     </div>
@@ -277,6 +312,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
       <div class="fader"><input type="range" id="livreBpm" min="40" max="160" step="2" value="70" aria-label="Andamento"><span class="visor" id="livreBpmTxt">70<small>bpm</small></span></div>
     </div>
     <div class="secao"><h3>Mudanças</h3><div class="chave" id="livreAviso"></div><p class="sub" id="livreAvisoNota" style="margin-top:8px"></p></div>
+    <div class="secao"><h3>Harmonia</h3><div class="chave" id="livreProg"></div></div>
     <div class="pe"><span class="ledPe" id="livreLed"></span><button class="footswitch" id="livreIr" aria-label="Começar"></button><span class="rot">Começar</span></div>
   </div>
 </main>
@@ -299,6 +335,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
   <div class="folha">
     <div class="op"><div><b>Conferir pelo microfone</b><div class="mut">Desligado, vale o modo honra: você avalia no fim.</div></div><button class="sw" id="aj-mic" aria-label="Microfone"></button></div>
     <div class="op"><div><b>Calibração</b><div class="mut" id="aj-calTxt">Ainda não calibrado.</div></div><button class="btn sec" id="aj-cal">Calibrar</button></div>
+    <div class="op"><div><b>Banda</b><div class="mut">Baixo e bateria tocando junto nas levadas e no dedilhado.</div></div><button class="sw" id="aj-banda" aria-label="Banda"></button></div>
     <div class="op" style="display:block"><b>Volume do clique</b><input type="range" id="aj-vol" min="0.1" max="1" step="0.05" aria-label="Volume do clique"></div>
     <div class="op" style="display:block"><b>Meta diária</b><div class="chave" id="aj-meta" style="--ink:#26241D;--cor:#F1E8D2"></div></div>
     <div class="op"><div><b>Liberar todas as lições</b><div class="mut">Para pular o que você já domina.</div></div><button class="sw" id="aj-lib" aria-label="Liberar"></button></div>
@@ -345,7 +382,9 @@ const S = (() => {
   s = s || {};
   s.xp = s.xp || 0; s.dias = s.dias || {}; s.lic = s.lic || {}; s.hist = s.hist || [];
   s.cfg = Object.assign({ mic: true, lat: null, thr: null, vol: 0.7, meta: 10, liberar: false }, s.cfg || {});
-  s.livre = Object.assign({ pad: 'ap1', bpm: 70, aviso: 1 }, s.livre || {});
+  s.livre = Object.assign({ pad: 'ap1', bpm: 70, aviso: 1, prog: 'c' }, s.livre || {});
+  s.faixa = s.faixa || 'lev';
+  if (s.cfg.banda == null) s.cfg.banda = true;
   if (typeof s.livre.pad === 'number') s.livre.pad = 'ap' + (s.livre.pad + 1);
   s.comboMax = s.comboMax || 0;
   return s;
@@ -397,11 +436,12 @@ const BIBLIOTECA = [
 const LEV = Object.fromEntries(BIBLIOTECA.map(p => [p.id, p]));
 // grade de 16 = semicolcheias, contadas 1 e & a
 const nomeCasa = (s, G = 8) => {
+  if (G === 6) return `o ${s + 1}`;
   if (G !== 16) return s % 2 ? `o “e” do ${(s >> 1) + 1}` : `o ${(s >> 1) + 1}`;
   const t = (s >> 2) + 1, k = s % 4;
   return k ? `o “${['', 'e', '&', 'a'][k]}” do ${t}` : `o ${t}`;
 };
-const rotulo = (s, G) => G === 16 ? (s % 4 ? ['', 'e', '&', 'a'][s % 4] : String((s >> 2) + 1)) : ROTULOS[s];
+const rotulo = (s, G) => G === 6 ? String(s + 1) : G === 16 ?(s % 4 ? ['', 'e', '&', 'a'][s % 4] : String((s >> 2) + 1)) : ROTULOS[s];
 const AVISOS = { 2: 'Aviso de 2 compassos', 1: 'Aviso de 1 compasso', 0.5: 'Aviso de meio compasso', 0: 'Surpresa: sem aviso' };
 
 function licFixa(id, lev, o) { return Object.assign({ id, nome: LEV[lev].nome, tipo: 'fixo', base: LEV[lev].h, lev }, o); }
@@ -450,10 +490,107 @@ const UNIDADES = [
     licMut('u5-chefe', 'tresillo', { nome: 'Chefe: 8 surpresas', aviso: 0, N: 3, K: 8, bpm0: 72, alvo: 100, chefe: true }),
   ] },
 ];
-const TODAS = UNIDADES.flatMap(u => u.licoes.map(l => Object.assign(l, { unid: u.id })));
+/* ---------- harmonia: acordes abertos e progressões (o contexto de cada compasso) ----------
+   m = notas MIDI da 6ª à 1ª corda (null = não toca). bx/alt = [corda, MIDI] do baixo e do baixo alternado.
+   f = função no campo de Dó/Lá menor: T tônica, S subdominante, D dominante. */
+const ACORDES = {
+  C:  { m: [null, 48, 52, 55, 60, 64], bx: [5, 48], alt: [4, 52], f: 'T' },
+  Am: { m: [null, 45, 52, 57, 60, 64], bx: [5, 45], alt: [4, 52], f: 'T' },
+  Em: { m: [40, 47, 52, 55, 59, 64], bx: [6, 40], alt: [4, 52], f: 'T' },
+  G:  { m: [43, 47, 50, 55, 59, 67], bx: [6, 43], alt: [4, 50], f: 'D' },
+  E:  { m: [40, 47, 52, 56, 59, 64], bx: [6, 40], alt: [4, 52], f: 'D' },
+  D:  { m: [null, null, 50, 57, 62, 66], bx: [4, 50], alt: [5, 45], f: 'D' },
+  Dm: { m: [null, null, 50, 57, 62, 65], bx: [4, 50], alt: [5, 45], f: 'S' },
+  F:  { m: [null, null, 53, 57, 60, 64], bx: [4, 53], alt: [5, 48], f: 'S', nome: 'F7M' },
+};
+const nomeAc = k => (ACORDES[k] && ACORDES[k].nome) || k;
+const FUNCAO = { T: 'repouso', S: 'afasta', D: 'pede volta' };
+const PROGS = {
+  c: ['C'], cg: ['C', 'G'], ame: ['Am', 'E'],
+  pop: ['C', 'G', 'Am', 'F'], anos50: ['C', 'Am', 'F', 'G'], menor: ['Am', 'Dm', 'E', 'Am'], em: ['Em', 'C', 'G', 'D'],
+};
+const PROG_LEV = { u1: 'c', u6: 'pop', u2: 'cg', u3: 'ame', u7: 'menor', u8: 'em', u4: 'anos50', u5: 'pop' };
+UNIDADES.forEach(u => { u.faixa = 'lev'; u.licoes.forEach(l => { l.modulo = 'lev'; l.prog = PROGS[PROG_LEV[u.id]]; }); });
+
+/* ---------- dedilhado: fichas por casa ----------
+   p = polegar no baixo do acorde, P = baixo alternado, i/m/a = 3ª/2ª/1ª corda,
+   ima = os três juntos, pa = pinça (polegar + anelar). */
+const DEDOS_COR = { p: 'p', P: 'p', i: 'i', m: 'm', a: 'a' };
+const ORDENS = ['ima', 'iam', 'mia', 'mai', 'aim', 'ami'];
+const DED = {
+  pol1: { nome: 'Polegar no tempo', h: ['p', 0, 'p', 0, 'p', 0, 'p', 0] },
+  pol2: { nome: 'Baixo alternado', h: ['p', 0, 'P', 0, 'p', 0, 'P', 0] },
+  boomd: { nome: 'Boom-chuck de dedo', h: ['p', 0, 'ima', 0, 'P', 0, 'ima', 0] },
+  pinca: { nome: 'Pinça', h: ['pa', 0, 'i', 'm', 'P', 0, 'i', 'm'] },
+  travis: { nome: 'Travis', h: ['p', 'm', 'P', 'i', 'p', 'm', 'P', 'i'] },
+  vaivem: { nome: 'Vai e vem (6/8)', h: ['p', 'i', 'm', 'a', 'm', 'i'] },
+  vaivem2: { nome: 'Vai e vem com baixo (6/8)', h: ['p', 'i', 'm', 'P', 'm', 'i'] },
+};
+ORDENS.forEach(o => { DED['p' + o] = { nome: 'p-' + o.split('').join('-'), h: ['p', o[0], o[1], o[2], 'P', o[0], o[1], o[2]] }; });
+function dLic(id, k, o) { return Object.assign({ id, nome: DED[k].nome, tipo: 'fixo', base: DED[k].h, modulo: 'ded', prog: PROGS.c, metaLimpos: 4 }, o); }
+function dSeq(id, ks, o) {
+  return Object.assign({ id, tipo: 'seq', modulo: 'ded', seq: ks.map(k => DED[k].h), seqNomes: ks.map(k => DED[k].nome), base: DED[ks[0]].h, K: ks.length - 1, chefe: true }, o);
+}
+
+/* ---------- solos: aranha na posição V (dedo n = casa 4+n), um compasso por corda ---------- */
+const ABERTA = { 6: 40, 5: 45, 4: 50, 3: 55, 2: 59, 1: 64 };
+const midiSolo = (corda, dedo) => ABERTA[corda] + 4 + dedo;
+const NOTAS = ['Dó', 'Dó♯', 'Ré', 'Ré♯', 'Mi', 'Fá', 'Fá♯', 'Sol', 'Sol♯', 'Lá', 'Lá♯', 'Si'];
+const permH = (p, volta) => { const a = p.split('').map(Number); return a.concat(volta ? a.slice().reverse() : a); };
+function sLic(id, perm, o) { return Object.assign({ id, nome: perm.split('').join('-'), tipo: 'fixo', base: permH(perm, o && o.volta), modulo: 'solo', prog: [3], metaLimpos: 4 }, o); }
+function sSeq(id, perms, o) {
+  return Object.assign({ id, tipo: 'seq', modulo: 'solo', seq: perms.map(p => permH(p)), seqNomes: perms.map(p => p.split('').join('-')), base: permH(perms[0]), K: perms.length - 1, chefe: true }, o);
+}
+const SOBE = [6, 5, 4, 3, 2, 1], VAIVEM = [6, 5, 4, 3, 2, 1, 2, 3, 4, 5];
+
+UNIDADES.push(
+  { id: 'd1', faixa: 'ded', cor: '#C98B5A', ink: '#2A170A', nome: 'Polegar baixista', sub: 'O polegar faz o baixo do acorde; os dedos entram depois', licoes: [
+    dLic('d1-1', 'pol1', { bpm0: 60, alvo: 80 }),
+    dLic('d1-2', 'pol2', { bpm0: 60, alvo: 80, prog: PROGS.cg }),
+    dLic('d1-3', 'boomd', { bpm0: 60, alvo: 80, prog: PROGS.cg }),
+    dSeq('d1-chefe', ['pol1', 'pol2', 'boomd'], { nome: 'Chefe: baixo e acorde', aviso: 2, N: 2, bpm0: 60, alvo: 80, prog: PROGS.anos50 }),
+  ] },
+  { id: 'd2', faixa: 'ded', cor: '#5FA8A0', ink: '#0F2A27', nome: 'p-i-m-a', sub: 'As 6 ordens dos dedos depois do polegar', licoes: [
+    ...ORDENS.map((o, k) => dLic('d2-' + (k + 1), 'p' + o, { bpm0: 56, alvo: 76, prog: PROGS.anos50 })),
+    dSeq('d2-chefe', ORDENS.map(o => 'p' + o), { nome: 'Chefe: as seis ordens', aviso: 2, N: 2, bpm0: 56, alvo: 76, prog: PROGS.anos50 }),
+  ] },
+  { id: 'd3', faixa: 'ded', cor: '#D9C46A', ink: '#2A2408', nome: 'Troca de dedos', sub: 'Dois dedos trocam de corda, com aviso', licoes: [
+    ...['pima', 'pami', 'pmia'].map((k, i) => Object.assign(dLic('d3-' + (i + 1), k, { bpm0: 56, alvo: 76, prog: PROGS.pop }), { tipo: 'mut', aviso: 2, N: 3, K: 3 })),
+    Object.assign(dLic('d3-4', 'travis', { bpm0: 56, alvo: 76, prog: PROGS.pop }), { tipo: 'mut', aviso: 1, N: 3, K: 4 }),
+    Object.assign(dLic('d3-chefe', 'pima', { nome: 'Chefe: 6 trocas', bpm0: 60, alvo: 80, prog: PROGS.menor }), { tipo: 'mut', aviso: 1, N: 3, K: 6, chefe: true }),
+  ] },
+  { id: 'd4', faixa: 'ded', cor: '#8E5A8A', ink: '#F4ECD8', nome: 'Travis e 6/8', sub: 'Pinça, baixo alternado contínuo e o arpejo de balada', licoes: [
+    dLic('d4-1', 'pinca', { bpm0: 56, alvo: 72, prog: PROGS.cg }),
+    dLic('d4-2', 'travis', { bpm0: 56, alvo: 76, prog: PROGS.pop }),
+    dLic('d4-3', 'vaivem', { bpm0: 80, alvo: 110, prog: PROGS.menor }),
+    dLic('d4-4', 'vaivem2', { bpm0: 80, alvo: 110, prog: PROGS.em }),
+    dSeq('d4-chefe', ['pinca', 'travis', 'pima'], { nome: 'Chefe: Travis com surpresa', aviso: 0.5, N: 3, bpm0: 60, alvo: 76, prog: PROGS.pop }),
+  ] },
+  { id: 's1', faixa: 'solo', cor: '#D6553F', ink: '#F4ECD8', nome: 'Aranha', sub: 'Dedo 1 na casa 5 até o dedo 4 na casa 8, um dedo por casa', licoes: [
+    sLic('s1-1', '1234', { bpm0: 60, alvo: 84 }),
+    sLic('s1-2', '1234', { nome: '1-2-3-4 subindo as cordas', bpm0: 60, alvo: 84, prog: SOBE }),
+    sLic('s1-3', '1234', { nome: 'Vai e volta: 1-2-3-4-4-3-2-1', volta: true, bpm0: 56, alvo: 80, prog: VAIVEM }),
+    sLic('s1-4', '4321', { nome: '4-3-2-1 em todas as cordas', bpm0: 56, alvo: 80, prog: VAIVEM }),
+    sSeq('s1-chefe', ['1234', '1243', '1324', '1342', '1423', '1432'], { nome: 'Chefe: as 6 que começam no 1', aviso: 2, N: 2, bpm0: 56, alvo: 76, prog: [3] }),
+  ] },
+  { id: 's2', faixa: 'solo', cor: '#4E7FA8', ink: '#F4ECD8', nome: 'Permutações', sub: 'A ordem dos dedos muda no meio do loop', licoes: [
+    ...['1324', '2143', '2413', '3142'].map((p, i) => Object.assign(sLic('s2-' + (i + 1), p, { bpm0: 56, alvo: 80, prog: i < 2 ? [3] : SOBE }), { tipo: 'mut', aviso: 2, N: 3, K: 3 })),
+    Object.assign(sLic('s2-chefe', '1234', { nome: 'Chefe: 6 trocas de ordem', bpm0: 60, alvo: 84, prog: VAIVEM }), { tipo: 'mut', aviso: 1, N: 3, K: 6, chefe: true }),
+  ] },
+  { id: 's3', faixa: 'solo', cor: '#2E2E2B', ink: '#E8D9A8', nome: 'Anelar e mínimo', sub: 'Os dedos mais presos treinados juntos, sem aviso no fim', licoes: [
+    ...['3434', '2424', '3443'].map((p, i) => sLic('s3-' + (i + 1), p, { nome: 'Dedos ' + p.split('').join('-'), bpm0: 56, alvo: 80, prog: [2, 3] })),
+    Object.assign(sLic('s3-4', '1324', { bpm0: 60, alvo: 84, prog: SOBE }), { tipo: 'mut', aviso: 0.5, N: 3, K: 4 }),
+    Object.assign(sLic('s3-chefe', '2413', { nome: 'Chefe: 8 surpresas', bpm0: 60, alvo: 88, prog: VAIVEM }), { tipo: 'mut', aviso: 0, N: 3, K: 8, chefe: true }),
+  ] },
+);
+
+const FAIXAS = [['lev', 'Levadas'], ['ded', 'Dedilhado'], ['solo', 'Solos']];
+const TODAS = UNIDADES.flatMap(u => u.licoes.map(l => Object.assign(l, { unid: u.id, faixa: u.faixa })));
 const licPorId = id => TODAS.find(l => l.id === id);
 const est = id => (S.lic[id] && S.lic[id].est) || 0;
-function unidLiberada(ui) { return S.cfg.liberar || ui === 0 || est(UNIDADES[ui - 1].licoes.at(-1).id) >= 1; }
+// as unidades destravam em ordem dentro da própria faixa
+function unidAnterior(ui) { const u = UNIDADES[ui]; return UNIDADES.slice(0, ui).filter(x => x.faixa === u.faixa).at(-1); }
+function unidLiberada(ui) { const ant = unidAnterior(ui); return S.cfg.liberar || !ant || est(ant.licoes.at(-1).id) >= 1; }
 function licLiberada(ui, li) { return unidLiberada(ui) && (S.cfg.liberar || li === 0 || est(UNIDADES[ui].licoes[li - 1].id) >= 1); }
 
 const TEORIA = [
@@ -470,6 +607,15 @@ const TEORIA = [
   ['Semicolcheia', 'Cada tempo agora tem quatro casas: 1 e & a. A mão continua no pêndulo, só que duas vezes mais rápida: desce no 1 e no &, sobe no e e no a. A seta verde da sua apostila é um ↑ que soa.'],
   ['Boom-chick', 'Na música country o polegar faz o baixo no 1 e no 3 (o “boom”) e a mão bate o acorde no 2 e no 4 (o “chick”). Com o ↑ depois do chick vira boom-chick-a.'],
   ['Ska e reggae', 'Os dois moram no contratempo. O ska bate nos quatro “e”, rápido. O reggae, mais lento, deixa o 1 e o 3 vazios para o baixo e corta o acorde no 2 e no 4.'],
+  ['O polegar é o baixista', 'No dedilhado o polegar toca a nota mais grave do acorde, a fundamental, que dá o nome a ele. Quando alterna para outra corda (o baixo alternado), faz o papel do baixo numa banda.', 'ded'],
+  ['p-i-m-a', 'As letras vêm do espanhol: pulgar, índice, medio, anular. Cada dedo cuida de uma corda (i na 3ª, m na 2ª, a na 1ª), e é por isso que trocar a ordem treina independência.', 'ded'],
+  ['Tônica, subdominante, dominante', 'O nome do acorde muda de cor: verde é repouso (C, Am, Em), amarelo afasta de casa (F, Dm), vermelho pede a volta (G, E). Toque ouvindo essa tensão e alívio.', 'ded'],
+  ['Arpejo', 'Dedilhar é tocar o acorde nota por nota: um arpejo. As notas continuam soando umas sobre as outras, por isso o acorde aparece inteiro mesmo sem batida.', 'ded'],
+  ['6/8', 'O compasso de 6/8 tem 6 colcheias em dois grupos de 3: UM-dois-três QUA-tro-cin-co. É o balanço das baladas e das canções de ninar.', 'ded'],
+  ['Um dedo por casa', 'Na posição V o dedo 1 fica na casa 5 e cada dedo cuida da sua casa. É a base de todo solo: a mão não pula, só os dedos se movem.', 'solo'],
+  ['Por que a aranha funciona', 'O anelar e o médio são os dedos menos independentes da mão: os tendões puxam um ao outro. Trocar a ordem dos dedos devagar ensina o cérebro a mandar só no dedo certo.', 'solo'],
+  ['As 24 ordens', 'Quatro dedos podem ser ordenados de 24 jeitos (4×3×2×1). As 6 que começam com o 1 já cobrem as passagens mais difíceis entre o 3 e o 4.', 'solo'],
+  ['Dedo preso', 'Ao tocar com o dedo 4, deixe os dedos 1, 2 e 3 encostados nas casas deles. Na hora de descer, a nota já está pronta, e é isso que deixa o solo ligado.', 'solo'],
   ['Por que mudar o padrão?', 'Praticar variando parece pior na hora, mas costuma fixar melhor do que repetir sempre igual. Por isso o app troca a seta quando você está confortável.'],
 ];
 
@@ -526,9 +672,10 @@ function cordaBuffer(midi) {
 }
 
 const ACORDE_C = [48, 52, 55, 60, 64];   // x32010
-function batida(when, dir, dest, vel = 0.5) {
+function batida(when, dir, dest, vel = 0.5, acorde) {
   const c = audio();
-  const cordas = dir === 'up' ? ACORDE_C.slice(1).reverse() : ACORDE_C;
+  const notas = acorde && ACORDES[acorde] ? ACORDES[acorde].m.filter(m => m != null) : ACORDE_C;
+  const cordas = dir === 'up' ? notas.slice(1).reverse() : notas;
   const v = dir === 'up' ? vel * 0.75 : vel;
   cordas.forEach((m, i) => {
     const src = c.createBufferSource(); src.buffer = cordaBuffer(m);
@@ -538,6 +685,58 @@ function batida(when, dir, dest, vel = 0.5) {
     src.start(t);
     g.gain.setValueAtTime(g.gain.value, t + 0.9); g.gain.exponentialRampToValueAtTime(0.001, t + 1.3); src.stop(t + 1.35);
   });
+}
+
+// uma corda solta no tempo `when` (dedilhado e solo)
+function nota(when, midi, dest, vel = 0.5, dur = 1.1) {
+  const c = audio(), src = c.createBufferSource(); src.buffer = cordaBuffer(midi);
+  const g = c.createGain(); g.gain.value = vel;
+  src.connect(g).connect(dest); src.start(when);
+  g.gain.setValueAtTime(vel, when + dur); g.gain.exponentialRampToValueAtTime(0.001, when + dur + 0.3); src.stop(when + dur + 0.35);
+}
+// notas (MIDI) de uma ficha do dedilhado sobre um acorde
+function notasFicha(tok, acorde) {
+  const A_ = ACORDES[acorde] || ACORDES.C, out = [];
+  for (const ch of tok === 'ima' ? ['i', 'm', 'a'] : tok === 'pa' ? ['p', 'a'] : [tok]) {
+    if (ch === 'p') out.push(A_.bx); else if (ch === 'P') out.push(A_.alt);
+    else { const corda = { i: 3, m: 2, a: 1 }[ch]; out.push([corda, A_.m[6 - corda]]); }
+  }
+  return out;   // [[corda, midi], ...]
+}
+function dedilhar(when, tok, acorde, dest, vel = 0.55) { for (const [, m] of notasFicha(tok, acorde)) nota(when, m, dest, vel); }
+
+/* Banda: baixo + bumbo + caixa, tudo abaixo de ~1,2 kHz para o detector (2–6 kHz) não ouvir. */
+function banda(R, b, s, t) {
+  const c = audio(), dest = R.sessClk, v = 0.55 * S.cfg.vol, P = R.pulso, tempo = s / P;
+  if (s % P) return;
+  const ac = ACORDES[ctxDe(R, b)];
+  const forte = R.G === 6 ? tempo === 0 : tempo % 2 === 0;
+  if (forte) {
+    // bumbo: seno que cai de 120 para 45 Hz
+    const o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    g.gain.setValueAtTime(0.9 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    o.connect(g).connect(dest); o.start(t); o.stop(t + 0.3);
+    if (ac) {   // baixo: fundamental no 1, baixo alternado no 3, uma oitava abaixo
+      const m = (tempo === 0 ? ac.bx[1] : ac.alt[1]) - 12;
+      const ob = c.createOscillator(), lp = c.createBiquadFilter(), gb = c.createGain();
+      ob.type = 'triangle'; ob.frequency.value = hz(m); lp.type = 'lowpass'; lp.frequency.value = 600;
+      const dur = R.comp / (R.G === 6 ? 1 : 2) * 0.9;
+      gb.gain.setValueAtTime(0, t); gb.gain.linearRampToValueAtTime(0.7 * v, t + 0.01); gb.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      ob.connect(lp).connect(gb).connect(dest); ob.start(t); ob.stop(t + dur + 0.02);
+    }
+  } else {
+    // caixa abafada: ruído passa-baixa + corpo em 190 Hz
+    const n = Math.floor(c.sampleRate * 0.15), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let k = 0; k < n; k++) d[k] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
+    const g = c.createGain(); g.gain.setValueAtTime(0.5 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    src.connect(lp).connect(g).connect(dest); src.start(t);
+    const o = c.createOscillator(), go = c.createGain(); o.frequency.value = 190;
+    go.gain.setValueAtTime(0.35 * v, t); go.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    o.connect(go).connect(dest); o.start(t); o.stop(t + 0.1);
+  }
 }
 
 function clique(when, forte, dest) {
@@ -585,6 +784,9 @@ async function montarDetector() {
   await c.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
   // faixa 2–6 kHz: 4 passa-altas (o clique, em ~1 kHz, cai ~40 dB) + 1 passa-baixa
   MIC.entrada = c.createGain();
+  // ramo sem filtro para a altura da nota (solos)
+  MIC.an = c.createAnalyser(); MIC.an.fftSize = 2048; MIC.buf = new Float32Array(2048);
+  MIC.entrada.connect(MIC.an);
   let no = MIC.entrada;
   for (let k = 0; k < 4; k++) { const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2000; f.Q.value = 0.707; no = no.connect(f); }
   const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
@@ -614,6 +816,31 @@ async function abrirMic() {
     return null;
   } catch (e) { return 'Sem permissão para o microfone. Libere nas configurações do navegador.'; }
 }
+// YIN (do Ouvido de Bolso): frequência fundamental de um trecho, ou null
+function yin(x, sr) {
+  let rms = 0; for (let i = 0; i < x.length; i++) rms += x[i] * x[i];
+  rms = Math.sqrt(rms / x.length);
+  if (rms < 0.004) return null;
+  const W = Math.floor(x.length / 2), tMin = Math.floor(sr / 1100), tMax = Math.min(W - 2, Math.floor(sr / 65));
+  const dn = new Float32Array(tMax + 2); dn[0] = 1;
+  let soma = 0;
+  for (let t = 1; t <= tMax + 1; t++) {
+    let s = 0; for (let i = 0; i < W; i++) { const v = x[i] - x[i + t]; s += v * v; }
+    soma += s; dn[t] = s * t / (soma || 1);
+  }
+  let tau = -1;
+  for (let t = tMin; t <= tMax; t++) if (dn[t] < 0.15) { while (t < tMax && dn[t + 1] < dn[t]) t++; tau = t; break; }
+  if (tau < 1) return null;
+  const a = dn[tau - 1], b = dn[tau], c = dn[tau + 1], den = a - 2 * b + c;
+  return sr / (tau + (den ? 0.5 * (a - c) / den : 0));
+}
+// altura (MIDI fracionário) do que o microfone ouviu nos últimos ~43 ms
+function alturaAgora() {
+  if (!MIC.an) return null;
+  MIC.an.getFloatTimeDomainData(MIC.buf);
+  const f = yin(MIC.buf, audio().sampleRate);
+  return f ? 69 + 12 * Math.log2(f / 440) : null;
+}
 const limiar = v => { S.cfg.thr = v; salvar(); if (MIC.node) MIC.node.port.postMessage({ thr: v }); };
 function latPadrao() { const c = audio(); return (c.outputLatency || 0.03) + (c.baseLatency || 0.01) + 0.03; }
 
@@ -632,11 +859,11 @@ function iniciar(cfg) {
   // cfg: { lic, modo: 'licao'|'livre'|'demo'|'calib', bpm, aviso, N, K, base, seq, tipo, metaLimpos }
   parar(true);
   const c = audio();
-  const G = cfg.base.length;               // 8 = colcheias, 16 = semicolcheias
+  const G = cfg.base.length;               // 8 = colcheias, 16 = semicolcheias, 6 = colcheias em 6/8
   const casa = (G === 16 ? 15 : 30) / cfg.bpm;
   const R = RUN = Object.assign({
-    on: true, G, casa, comp: casa * G, t0: c.currentTime + 0.25 + casa * G, prox: -G,
-    cur: cfg.base.slice(), n0: cfg.base.reduce((a, v) => a + v, 0), padBar: new Map(), mut: null, ultMut: null, ultCasa: -1, seqI: 0,
+    modulo: 'lev', prog: null, on: true, G, pulso: G === 6 ? 3 : G / 4, casa, comp: casa * G, t0: c.currentTime + 0.25 + casa * G, prox: -G,
+    cur: cfg.base.slice(), n0: cfg.base.filter(v => v).length, padBar: new Map(), mut: null, ultMut: null, ultCasa: -1, seqI: 0,
     fila: [], ons: [], resBar: new Map(), streak: 0, limposTot: 0, mutCount: 0, mutOk: 0, mutQuebrou: 0,
     nCasas: 0, nOk: 0, devs: [], combo: 0, comboMax: 0, xp: 0, fb: Array(G).fill(''), fbBar: -9,
     fimBar: null, fimMotivo: null, inicioMs: performance.now(), mic: cfg.modo !== 'demo' && cfg.modo !== 'calib' && S.cfg.mic && !!MIC.node,
@@ -644,7 +871,13 @@ function iniciar(cfg) {
   }, cfg);
   if (MIC.sim) R.lat = 0.004;
   if (!R.mic && R.tipo === 'fixo' && R.modo === 'licao') R.metaLimpos = 8;   // modo honra: 8 compassos
-  if (R.mic) MIC.ouvinte = (t, a) => { if (RUN === R) R.ons.push({ c: t - R.lat, a, usado: false }); };
+  if (R.mic) MIC.ouvinte = (t, a) => {
+    if (RUN !== R) return;
+    const o = { c: t - R.lat, a, usado: false };
+    R.ons.push(o);
+    // nos solos, ~100 ms depois do ataque (o clique já morreu) mede a altura da nota
+    if (R.modulo === 'solo') setTimeout(() => { o.midi = alturaAgora(); }, 100);
+  };
   if (MIC.sim) { R.simClk = audio().createGain(); R.simClk.gain.value = 0.35; R.sessClk.connect(R.simClk); R.simClk.connect(MIC.entrada); }
   R.timer = setInterval(tick, 20);
   tick();
@@ -680,6 +913,16 @@ function tick() {
   if (R.modo === 'calib' && R.aoTick) R.aoTick(R, agora);
 }
 
+// contexto do compasso b: o acorde (levadas e dedilhado) ou a corda (solos)
+const ctxDe = (R, b) => R.prog ? R.prog[mod(b, R.prog.length)] : null;
+
+// toca uma casa de qualquer módulo (demo no alto-falante, violonista sintético no detector)
+function tocarCasa(R, t, v, s, ctx, dest, vel) {
+  if (R.modulo === 'ded') dedilhar(t, v, ctx, dest, vel);
+  else if (R.modulo === 'solo') nota(t, midiSolo(ctx, v), dest, vel, 0.5);
+  else batida(t, s % 2 ? 'up' : 'down', dest, vel, ctx);
+}
+
 // agenda a casa i; devolve false se a sessão acabou
 function agendar(R, i) {
   const b = Math.floor(i / R.G), s = mod(i, R.G), t = tCasa(R, i);
@@ -692,30 +935,35 @@ function agendar(R, i) {
     }
     R.padBar.set(b, R.cur);
   }
-  if (s % (R.G / 4) === 0) clique(t, s === 0, R.sessClk);
+  if (s % R.pulso === 0) clique(t, s === 0, R.sessClk);
   if (b < 0) return true;
-  const pad = R.padBar.get(b);
-  if (R.modo === 'demo' && pad[s]) batida(t, s % 2 ? 'up' : 'down', R.sessGtr);
-  if (MIC.sim && R.mic && R.modo !== 'calib') simular(R, t, pad[s], s);
-  if (R.mic) R.fila.push({ i, t, b, s, hit: pad[s] });
+  if (S.cfg.banda && R.modulo !== 'solo' && R.modo !== 'calib') banda(R, b, s, t);
+  const pad = R.padBar.get(b), ctx = ctxDe(R, b);
+  if (R.modo === 'demo' && pad[s]) tocarCasa(R, t, pad[s], s, ctx, R.sessGtr, 0.5);
+  if (MIC.sim && R.mic && R.modo !== 'calib') simular(R, t, pad[s], s, ctx);
+  if (R.mic) R.fila.push({ i, t, b, s, hit: !!pad[s], exp: R.modulo === 'solo' && pad[s] ? midiSolo(ctx, pad[s]) : null });
   return true;
 }
 
 // toca para o detector (não para o alto-falante) um violonista sintético: acerta quase sempre
-function simular(R, t, hit, s) {
+function simular(R, t, v, s, ctx) {
   const sim = MIC.simCfg || { erro: 0.04, jitter: 0.015 };
-  let toca = hit;
-  if (Math.random() < sim.erro) toca = !toca;
+  let toca = !!v;
+  const erra = Math.random() < sim.erro;
+  if (erra && !(R.modulo === 'solo' && v)) toca = !toca;
   if (!toca) return;
   const j = (Math.random() * 2 - 1) * sim.jitter;
-  batida(t + j, s % 2 ? 'up' : 'down', MIC.entrada, 0.6);
+  if (R.modulo === 'solo') nota(t + j, midiSolo(ctx, v) + (erra ? 1 : 0), MIC.entrada, 0.6, 0.5);   // erro no solo = casa errada
+  else tocarCasa(R, t + j, v || (R.modulo === 'ded' ? 'i' : 1), s, ctx, MIC.entrada, 0.6);
 }
 
 function avaliarPendentes(R, agora) {
-  const h = R.casa / 2;
-  while (R.fila.length && R.fila[0].t + h + R.lat + 0.06 < agora) avaliarCasa(R, R.fila.shift());
+  const h = R.casa / 2, extra = R.modulo === 'solo' ? 0.12 : 0;
+  while (R.fila.length && R.fila[0].t + h + R.lat + 0.06 + extra < agora) avaliarCasa(R, R.fila.shift());
   if (R.ons.length > 64) R.ons = R.ons.filter(o => o.c > agora - 2);
 }
+
+const nomeMidi = m => NOTAS[mod(Math.round(m), 12)];
 
 function avaliarCasa(R, sl) {
   if (R.fimBar != null && sl.b >= R.fimBar) return;
@@ -725,12 +973,18 @@ function avaliarCasa(R, sl) {
   if (sl.hit) {
     const dentro = cel.filter(o => Math.abs(o.c - sl.t) <= W).sort((a, b) => Math.abs(a.c - sl.t) - Math.abs(b.c - sl.t));
     if (dentro.length) {
-      const dev = dentro[0].c - sl.t; R.devs.push(dev); ok = true;
+      const o = dentro[0], dev = o.c - sl.t; R.devs.push(dev); ok = true;
       nota = Math.abs(dev) <= 0.035 ? 'p' : 'b';
+      // solo: a altura tem de bater com a casa (70 centésimos de folga, para violão um pouco desafinado;
+      // a casa vizinha fica a 100); sem leitura, vale o tempo
+      if (sl.exp != null && o.midi != null && Math.abs(o.midi - sl.exp) > 0.7) {
+        ok = false; nota = 'x';
+        erroAviso(R, `Nota errada em ${nomeCasa(sl.s, R.G)}: era ${nomeMidi(sl.exp)}, soou ${nomeMidi(o.midi)}`);
+      }
     } else { ok = false; nota = 'x'; erroAviso(R, cel.length ? `Fora do tempo em ${nomeCasa(sl.s, R.G)}` : `Faltou ${nomeCasa(sl.s, R.G)}`); }
   } else {
     ok = !cel.length; nota = ok ? '' : 'x';
-    if (!ok) erroAviso(R, `A seta branca soou: ${nomeCasa(sl.s, R.G)}`);
+    if (!ok) erroAviso(R, R.modulo === 'lev' ? `A seta branca soou: ${nomeCasa(sl.s, R.G)}` : `Soou na casa vazia: ${nomeCasa(sl.s, R.G)}`);
   }
   if (sl.b !== R.fbBar) { R.fb = Array(R.G).fill(''); R.fbBar = sl.b; }
   R.fb[sl.s] = nota;
@@ -771,10 +1025,38 @@ function fim(R, bar, motivo) { if (R.fimBar == null) { R.fimBar = bar; R.fimMoti
 function planejarMut(R, b) {
   const lead = R.aviso;
   const bar = b + 2 + (lead >= 2 ? 1 : 0);
-  let g, casas;
+  let g, casas, txt = null;
   if (R.tipo === 'seq') {
     R.seqI++; g = R.seq[R.seqI].slice();
     casas = g.map((v, s) => v !== R.cur[s] ? s : -1).filter(s => s >= 0);
+    txt = R.seqNomes ? R.seqNomes[R.seqI] : null;
+  } else if (R.modulo === 'ded') {
+    // dois dedos (i, m, a) trocam de corda; sem dedos para trocar, o baixo alterna de corda
+    g = R.cur.slice();
+    const dedos = g.map((v, s) => ['i', 'm', 'a'].includes(v) ? s : -1).filter(s => s >= 0);
+    const pares = [];
+    for (const x of dedos) for (const y of dedos) if (x < y && g[x] !== g[y] && !(x === R.ultCasa && y === R.ultCasa2)) pares.push([x, y]);
+    if (pares.length) {
+      const [x, y] = rnd(pares); R.ultCasa = x; R.ultCasa2 = y;
+      const ax = g[x], ay = g[y];
+      // troca em todas as casas com esses dois dedos, para a ordem nova ficar coerente
+      g = g.map(v => v === ax ? ay : v === ay ? ax : v);
+      casas = g.map((v, s) => v !== R.cur[s] ? s : -1).filter(s => s >= 0);
+      txt = `${ax} e ${ay} trocam de corda`;
+    } else {
+      const bs = g.map((v, s) => (v === 'p' || v === 'P') && s > 0 ? s : -1).filter(s => s >= 0);
+      const s = rnd(bs); g[s] = g[s] === 'p' ? 'P' : 'p'; casas = [s];
+      txt = `o baixo de ${nomeCasa(s, R.G)} muda de corda`;
+    }
+  } else if (R.modulo === 'solo') {
+    // dois dedos vizinhos da permutação trocam de lugar
+    const perm = R.cur.slice(0, 4), volta = R.cur[4] !== perm[0];
+    let k; do { k = Math.floor(Math.random() * 3); } while (k === R.ultCasa);
+    R.ultCasa = k;
+    [perm[k], perm[k + 1]] = [perm[k + 1], perm[k]];
+    g = perm.concat(volta ? perm.slice().reverse() : perm);
+    casas = g.map((v, s) => v !== R.cur[s] ? s : -1).filter(s => s >= 0);
+    txt = 'a ordem vira ' + perm.join('-');
   } else {
     // a densidade anda perto da do padrão de partida, para a levada não perder a cara
     const n = R.cur.reduce((a, v) => a + v, 0);
@@ -786,7 +1068,7 @@ function planejarMut(R, b) {
     g = R.cur.slice(); g[s] ^= 1; casas = [s];
   }
   const ini = R.t0 + bar * R.comp;
-  R.mut = { bar, g, casas, aviso: ini - lead * R.comp, ini };
+  R.mut = { bar, g, casas, txt, aviso: ini - lead * R.comp, ini };
 }
 
 function terminar(R) {
@@ -801,24 +1083,61 @@ function terminar(R) {
 const SETA_BAIXO = 'M14 4 L26 4 L26 44 L35 44 L20 68 L5 44 L14 44 Z';
 const SETA_CIMA = 'M20 4 L35 28 L26 28 L26 68 L14 68 L14 28 L5 28 Z';
 const svgSeta = s => `<svg viewBox="0 0 40 72" aria-hidden="true"><path d="${s % 2 ? SETA_CIMA : SETA_BAIXO}"/></svg>`;
-let CELS = [];
+let CELS = [], MODULO = 'lev';
+// corpo de uma casa: seta (levadas), as 6 cordas com a ficha do dedo (dedilhado) ou o dedo e a casa (solos)
+function corpoCasa(v, s, ctx) {
+  if (MODULO === 'ded') {
+    const marcas = {};
+    if (v) for (const [corda] of notasFicha(v, ctx)) marcas[corda] = true;
+    const toks = v ? (v === 'ima' ? ['i', 'm', 'a'] : v === 'pa' ? ['p', 'a'] : [v]) : [];
+    const porCorda = {}; if (v) notasFicha(v, ctx).forEach(([corda], k) => { porCorda[corda] = toks[k]; });
+    let h = '<div class="cordas">';
+    for (let corda = 1; corda <= 6; corda++) {
+      const t = porCorda[corda];
+      h += `<i class="fio">${t ? `<b class="ficha d-${DEDOS_COR[t]}">${t.toLowerCase()}</b>` : ''}</i>`;
+    }
+    return h + '</div>';
+  }
+  if (MODULO === 'solo') {
+    return v ? `<div class="dedo f${v}"><b>${v}</b><small>casa ${4 + v}</small></div>` : '<div class="dedo vazio"></div>';
+  }
+  return svgSeta(s);
+}
 // na grade de 16 as setas quebram em duas fileiras de 8 (tempos 1–2 em cima, 3–4 embaixo)
-function montarSetas(G = 8) {
+function montarSetas(G = 8, modulo = 'lev') {
+  MODULO = modulo;
   const box = $('#setas'); box.innerHTML = ''; CELS = [];
-  box.classList.toggle('g16', G === 16);
+  box.className = 'setas m-' + modulo + (G === 16 ? ' g16' : '') + (G === 6 ? ' g6' : '');
   for (let s = 0; s < G; s++) {
-    const c = el('div', 'cel' + (G === 16 && s % 4 ? ' sub' : ''), `<span class="led"></span>${svgSeta(s)}<span class="lb">${rotulo(s, G)}</span><span class="fb"></span>`);
+    const c = el('div', 'cel' + ((G === 16 && s % 4) || (G === 6 && s % 3) ? ' sub' : ''), `<span class="led"></span><div class="corpo"></div><span class="lb">${rotulo(s, G)}</span><span class="fb"></span>`);
+    c._k = null;
     box.appendChild(c); CELS.push(c);
   }
 }
 function pintar(pad, extra = {}) {
   for (let s = 0; s < CELS.length; s++) {
-    const c = CELS[s];
+    const c = CELS[s], k = pad[s] + '|' + (MODULO === 'lev' ? '' : extra.ctx);
+    if (c._k !== k) { c._k = k; c.querySelector('.corpo').innerHTML = corpoCasa(pad[s], s, extra.ctx); }
     c.classList.toggle('hit', !!pad[s]);
     c.classList.toggle('ativo', extra.ativo === s);
     c.classList.toggle('aviso', !!(extra.aviso && extra.aviso.includes(s)));
     c.classList.toggle('mudou', !!(extra.mudou && extra.mudou.includes(s)));
     c.querySelector('.fb').className = 'fb ' + ((extra.fb && extra.fb[s]) || '');
+  }
+}
+// cabeçalho da janela: acorde (com a função) ou corda da vez, e o que vem depois
+let ultimoCab = '';
+function cabecalho(L, b) {
+  const prog = L.prog, box = $('#exAcorde');
+  if (!prog) { box.innerHTML = ''; ultimoCab = ''; return; }
+  const agora = prog[mod(b, prog.length)], depois = prog[mod(b + 1, prog.length)];
+  const chave = L.modulo + agora + depois + prog.length;
+  if (chave === ultimoCab) return; ultimoCab = chave;
+  if (L.modulo === 'solo') {
+    box.innerHTML = `<span class="ac">${agora}ª corda</span><span class="fn">casas 5 a 8</span>${prog.length > 1 ? `<span class="prox">depois: ${depois}ª</span>` : ''}`;
+  } else {
+    const f = ACORDES[agora].f;
+    box.innerHTML = `<span class="ac f-${f}">${nomeAc(agora)}</span><span class="fn">${FUNCAO[f]}</span>${prog.length > 1 ? `<span class="prox">depois: ${nomeAc(depois)}</span>` : ''}`;
   }
 }
 const visor = (v, rot) => `${v}<small>${rot}</small>`;
@@ -835,13 +1154,15 @@ function desenhar() {
   const b = Math.floor(i / R.G), s = mod(i, R.G);
   const cont = $('#contagem');
   if (vt < R.t0) {
-    if (i >= -R.G) { cont.classList.add('on'); cont.textContent = Math.floor(s / (R.G / 4)) + 1; }
-    pintar(R.cur);
+    if (i >= -R.G) { cont.classList.add('on'); cont.textContent = Math.floor(s / R.pulso) + 1; }
+    pintar(R.cur, { ctx: ctxDe(R, 0) });
+    cabecalho(R, 0);
     return;
   }
   cont.classList.remove('on');
   const pad = R.padBar.get(b) || R.cur;
-  const extra = { ativo: s, fb: R.fbBar === b || R.fbBar === b - 1 ? R.fb : null };
+  const extra = { ativo: s, ctx: ctxDe(R, b), fb: R.fbBar === b || R.fbBar === b - 1 ? R.fb : null };
+  cabecalho(R, b);
   let txt = '', cls = '';
   let mostra = pad;
   if (R.mut && vt >= R.mut.aviso) {
@@ -849,8 +1170,8 @@ function desenhar() {
     const fase = Math.floor((vt - R.mut.aviso) / 0.25) % 2;
     if (fase) { mostra = pad.slice(); for (const k of R.mut.casas) mostra[k] = R.mut.g[k]; }
     const quando = b + 1 === R.mut.bar ? 'No próximo compasso' : 'Daqui a 2 compassos';
-    txt = R.tipo === 'seq' && R.mut.casas.length !== 1
-      ? `${quando}: ${R.seqNomes ? R.seqNomes[R.seqI] : 'padrão ' + (R.seqI + 1)}`
+    txt = R.mut.txt ? `${quando}: ${R.mut.txt}`
+      : R.tipo === 'seq' ? `${quando}: padrão ${R.seqI + 1}`
       : `${quando}: ${R.mut.casas.map(k => nomeCasa(k, R.G)).join(', ')} ${R.mut.g[R.mut.casas[0]] ? 'passa a soar' : 'fica em branco'}`;
     cls = 'on';
   } else if (R.ultMut && R.ultMut.bar === b) {
@@ -928,8 +1249,31 @@ function knob(aviso, ink) {
     <span>aviso</span></div>`;
 }
 
-function miniPad(h) { return `<div class="mini${h.length === 16 ? ' g16' : ''}">${h.map((v, s) => `<span class="${v ? 'h' : ''}">${svgSeta(s)}</span>`).join('')}</div>`; }
+function miniPad(h, modulo = 'lev') {
+  if (modulo === 'ded') return `<div class="mini txt">${h.map(v => `<span class="${v ? 'd-' + DEDOS_COR[v[0]] : ''}">${v ? v.toLowerCase() : ''}</span>`).join('')}</div>`;
+  if (modulo === 'solo') return `<div class="mini txt">${h.map(v => `<span class="${v ? 'f' + v : ''}">${v || ''}</span>`).join('')}</div>`;
+  return `<div class="mini${h.length === 16 ? ' g16' : ''}">${h.map((v, s) => `<span class="${v ? 'h' : ''}">${svgSeta(s)}</span>`).join('')}</div>`;
+}
 const ledsEst = e => `<span class="leds">${[0, 1, 2].map(k => `<i class="${k < e ? 'on' : ''}"></i>`).join('')}</span>`;
+
+/* ---------- treino do dia: uma lição de cada faixa ----------
+   Em cada faixa, a primeira lição liberada que ainda não tem 2 LEDs; se todas têm, a de menos LEDs. */
+let TREINO = null;   // { ids: [...], k: índice atual }
+function montarTreino() {
+  const ids = [];
+  for (const [fx] of FAIXAS) {
+    const cand = [];
+    UNIDADES.forEach((u, ui) => { if (u.faixa === fx) u.licoes.forEach((l, li) => { if (licLiberada(ui, li)) cand.push(l); }); });
+    if (!cand.length) continue;
+    const l = cand.find(l => est(l.id) < 2) || cand.slice().sort((a, b) => est(a.id) - est(b.id))[0];
+    ids.push(l.id);
+  }
+  return ids;
+}
+function iniciarTreino() {
+  TREINO = { ids: montarTreino(), k: 0 };
+  abrirLicao(licPorId(TREINO.ids[0]));
+}
 
 function rTrilha() {
   const min = S.dias[hoje()] || 0, meta = S.cfg.meta;
@@ -937,28 +1281,46 @@ function rTrilha() {
   const esc = $('#escada'); esc.innerHTML = '';
   for (let k = 0; k < 12; k++) esc.appendChild(el('i', k < Math.round(12 * Math.min(1, min / meta)) ? 'on' : ''));
   $('#metaSub').textContent = min >= meta ? 'Meta do dia cumprida. O que vier agora é bônus.' : `Faltam ${Math.ceil(meta - min)} min para a meta de hoje.`;
+  // treino do dia
+  const td = $('#treinoDia'); td.innerHTML = '';
+  const ids = montarTreino();
+  const bt = el('button', 'btn pri grande', 'Treino do dia');
+  bt.onclick = iniciarTreino;
+  td.append(bt, el('p', '', ids.map(id => licPorId(id).nome).join(', ')));
+  // seletor de faixas
+  const fx = $('#faixas'); fx.innerHTML = '';
+  FAIXAS.forEach(([id, nome]) => {
+    const b = el('button', S.faixa === id ? 'on' : '', `<i></i>${nome}`);
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', S.faixa === id);
+    b.onclick = () => { S.faixa = id; salvar(); rTrilha(); };
+    fx.appendChild(b);
+  });
   const box = $('#trilha'); box.innerHTML = '';
+  let primeiro = true;
   UNIDADES.forEach((u, ui) => {
+    if (u.faixa !== S.faixa) return;
     const lib = unidLiberada(ui);
-    if (ui > 0) box.appendChild(el('div', 'cabo' + (lib ? '' : ' solto')));
+    if (!primeiro) box.appendChild(el('div', 'cabo' + (lib ? '' : ' solto')));
+    primeiro = false;
     const sec = el('section', lib ? '' : 'bloq');
     const ped = el('div', 'pedal'); ped.style.setProperty('--cor', u.cor); ped.style.setProperty('--ink', u.ink);
-    ped.innerHTML = `<span class="pes"></span><div class="pedalTopo"><div><h2>${u.nome}</h2><p class="sub">${u.sub}</p></div>${u.aviso != null ? knob(u.aviso, u.ink) : ''}</div>`;
+    const aviso = u.aviso != null ? u.aviso : (u.licoes.find(l => l.tipo === 'mut') || {}).aviso;
+    ped.innerHTML = `<span class="pes"></span><div class="pedalTopo"><div><h2>${u.nome}</h2><p class="sub">${u.sub}</p></div>${aviso != null && u.faixa === 'lev' && u.aviso != null ? knob(aviso, u.ink) : ''}</div>`;
     const teclas = el('div', 'teclas');
     let chefe = null;
     u.licoes.forEach((l, li) => {
       const ok = licLiberada(ui, li), e = est(l.id);
       if (l.chefe) { chefe = { l, ok, e }; return; }
-      const t = el('button', 'tecla' + (ok ? '' : ' trava'), `${miniPad(l.base)}<span class="rot">${l.nome.replace('A partir do padrão', 'Padrão')}</span>${ledsEst(e)}`);
+      const t = el('button', 'tecla' + (ok ? '' : ' trava'), `${miniPad(l.base, l.modulo)}<span class="rot">${l.nome}${l.tipo === 'mut' && u.faixa !== 'lev' ? ' (muda)' : ''}</span>${ledsEst(e)}`);
       t.setAttribute('aria-label', `${l.nome}, ${e} de 3 estrelas${ok ? '' : ', bloqueada'}`);
-      t.onclick = () => ok ? abrirLicao(l) : null;
+      t.onclick = () => ok ? (TREINO = null, abrirLicao(l)) : null;
       teclas.appendChild(t);
     });
     ped.appendChild(teclas);
     if (chefe) {
       const pe = el('div', 'pe', `<span class="ledPe ${chefe.e ? 'on' : ''}"></span><button class="footswitch" aria-label="${chefe.l.nome}${chefe.ok ? '' : ', bloqueado'}"></button><span class="rot">${chefe.l.nome}${chefe.ok ? '' : ' 🔒'}</span>${ledsEst(chefe.e)}`);
       pe.querySelector('.leds').style.cssText = 'display:flex;gap:4px';
-      pe.querySelector('.footswitch').onclick = () => chefe.ok ? abrirLicao(chefe.l) : null;
+      pe.querySelector('.footswitch').onclick = () => chefe.ok ? (TREINO = null, abrirLicao(chefe.l)) : null;
       ped.appendChild(pe);
     }
     sec.appendChild(ped);
@@ -977,17 +1339,25 @@ function abrirLicao(l) {
 function abrirLivre() {
   const lv = S.livre;
   const lev = LEV[lv.pad] || LEV.ap1;
-  ALVO = { id: 'livre', nome: 'Bancada: ' + lev.nome, modo: 'livre', base: lev.h, bpm: lv.bpm,
+  TREINO = null;
+  ALVO = { id: 'livre', nome: 'Bancada: ' + lev.nome, modo: 'livre', modulo: 'lev', base: lev.h, bpm: lv.bpm, prog: PROGS[lv.prog] || PROGS.c,
     tipo: lv.aviso == null ? 'fixo' : 'mut', aviso: lv.aviso == null ? 1 : lv.aviso, N: 4, K: Infinity, metaLimpos: Infinity };
   telaPronto();
 }
 
+const COISA = { lev: ['seta', 'levadas'], ded: ['troca de dedos', 'padrões'], solo: ['troca de ordem', 'ordens'] };
 function metaTexto(L) {
   if (L.modo === 'livre') return L.tipo === 'fixo' ? 'Padrão parado, sem mudanças. Toque até cansar.' : `Uma seta muda a cada 4 compassos limpos. ${AVISOS[L.aviso]}.`;
   if (L.tipo === 'fixo') return S.cfg.mic ? `Toque ${L.metaLimpos} compassos limpos.` : 'Toque 8 compassos.';
-  if (L.tipo === 'seq') return `Passe pelas ${L.seq.length} levadas, uma depois da outra: ${L.seqNomes.join(', ')}. ${AVISOS[L.aviso]}.`;
-  return `Aguente ${L.K} mudanças de seta. ${AVISOS[L.aviso]}. O 1 nunca muda.`;
+  const [coisa, plural] = COISA[L.modulo || 'lev'];
+  if (L.tipo === 'seq') return `Passe pelos ${L.seq.length} ${plural}, um depois do outro: ${L.seqNomes.join(', ')}. ${AVISOS[L.aviso]}.`;
+  return `Aguente ${L.K} mudanças (${coisa}). ${AVISOS[L.aviso]}.${L.modulo === 'lev' ? ' O 1 nunca muda.' : ''}`;
 }
+const NOTA_EX = {
+  lev: 'Seta azul: toque. Seta vazada: a mão passa sem encostar. O LED vermelho anda no tempo; o amarelo piscando avisa a seta que vai mudar.',
+  ded: 'Cada coluna é uma casa do tempo; a bolinha mostra a corda e o dedo: p polegar (marrom), i indicador (azul), m médio (verde), a anelar (roxo). O microfone confere o tempo; o dedo é com você.',
+  solo: 'Mão esquerda na posição V: dedo 1 na casa 5, dedo 2 na 6, dedo 3 na 7, dedo 4 na 8. Um dedo por casa, sem tirar os outros do lugar. O microfone confere o tempo e a nota.',
+};
 
 function corDe(L) {
   if (L.modo === 'livre') return { cor: '#C9D6CF', ink: '#1F2B27' };
@@ -1005,8 +1375,9 @@ function telaPronto() {
   ir('ex');
   const k = corDe(L), ped = $('#exPedal');
   ped.style.setProperty('--cor', k.cor); ped.style.setProperty('--ink', k.ink);
-  montarSetas(L.base.length); pintar(L.base);
-  $('#exNome').textContent = L.nome;
+  montarSetas(L.base.length, L.modulo || 'lev'); pintar(L.base, { ctx: L.prog && L.prog[0] });
+  ultimoCab = ''; cabecalho(L, 0);
+  $('#exNome').textContent = (TREINO ? `Treino ${TREINO.k + 1}/${TREINO.ids.length}: ` : '') + L.nome;
   $('#exBpm').innerHTML = visor(L.bpm, 'bpm');
   ultimoCombo = -1; $('#exCombo').innerHTML = visor(0, 'combo');
   $('#exMic').innerHTML = S.cfg.mic ? visor('mic', 'confere') : visor('honra', 'sem mic');
@@ -1019,7 +1390,7 @@ function telaPronto() {
   ouvir.onclick = () => demo(L);
   box.append(ouvir, pedalPe('Começar', false, () => comecar(L)));
   $('#exNota').textContent = S.cfg.mic
-    ? (S.cfg.lat == null ? 'Antes do primeiro treino o app calibra o microfone (15 s).' : 'Seta azul: toque. Seta vazada: a mão passa sem encostar. O LED vermelho anda no tempo; o amarelo piscando avisa a seta que vai mudar.')
+    ? (S.cfg.lat == null ? 'Antes do primeiro treino o app calibra o microfone (15 s).' : NOTA_EX[L.modulo || 'lev'])
     : 'Modo honra: no fim você diz como foi. Ligue o microfone nos ajustes para o app conferir.';
 }
 
@@ -1035,7 +1406,7 @@ function botaoParar(rotulo = 'Parar') {
 function demo(L) {
   botaoParar();
   $('#avisoTxt').textContent = 'Ouça: 2 compassos do padrão, sem mudanças.';
-  iniciar({ modo: 'demo', bpm: L.bpm, base: L.base, tipo: 'fixo', metaLimpos: Infinity, fimBarDemo: 2,
+  iniciar({ modo: 'demo', modulo: L.modulo || 'lev', prog: L.prog, bpm: L.bpm, base: L.base, tipo: 'fixo', metaLimpos: Infinity,
     aoFim: () => telaPronto() });
   RUN.fimBar = 2;
 }
@@ -1047,7 +1418,7 @@ async function comecar(L) {
     if (S.cfg.lat == null && !MIC.sim) { abrirCalib(() => telaPronto()); return; }
   }
   botaoParar();
-  $('#exNota').textContent = 'Seta azul: toque. Seta vazada: a mão passa sem encostar. Amarelo piscando: essa seta vai mudar.';
+  $('#exNota').textContent = NOTA_EX[L.modulo || 'lev'];
   iniciar(Object.assign({}, L, { aoFim: R => resultado(R) }));
 }
 
@@ -1130,13 +1501,20 @@ function fecharResultado(R, honra) {
     card.appendChild(el('p', '', t));
   }
   if (msgBpm) card.appendChild(el('p', 'mut', msgBpm));
-  const [tt, tx] = TEORIA[S.hist.length % TEORIA.length];
+  const cartas = TEORIA.filter(c => (c[2] || 'lev') === (L.modulo || 'lev'));
+  const [tt, tx] = cartas[S.hist.length % cartas.length];
   card.appendChild(el('div', 'teoria', `<h3>${tt}</h3>${tx}`));
   const bx = el('div', 'acoes');
   const de = el('button', 'btn sec', 'De novo');
   de.onclick = () => { if (L.modo === 'licao') abrirLicao(licPorId(L.id)); else abrirLivre(); };
   bx.appendChild(de);
-  if (L.modo === 'licao') {
+  if (TREINO && TREINO.ids[TREINO.k] === L.id) {
+    if (TREINO.k + 1 < TREINO.ids.length) {
+      const b = el('button', 'btn pri', `Treino do dia: ${TREINO.k + 2} de ${TREINO.ids.length}`);
+      b.onclick = () => { TREINO.k++; abrirLicao(licPorId(TREINO.ids[TREINO.k])); };
+      bx.appendChild(b);
+    } else { card.insertBefore(el('p', '', '<b>Treino do dia completo.</b> As três faixas andaram hoje.'), bx.previousSibling); TREINO = null; }
+  } else if (L.modo === 'licao') {
     const prox = proximaLicao(L.id);
     if (prox && estrelas >= 1) { const b = el('button', 'btn pri', 'Próxima lição'); b.onclick = () => abrirLicao(prox); bx.appendChild(b); }
   }
@@ -1145,7 +1523,7 @@ function fecharResultado(R, honra) {
   bx.appendChild(tr);
   card.appendChild(bx);
 }
-function proximaLicao(id) { const i = TODAS.findIndex(l => l.id === id); return TODAS[i + 1] || null; }
+function proximaLicao(id) { const i = TODAS.findIndex(l => l.id === id), p = TODAS[i + 1]; return p && p.faixa === TODAS[i].faixa ? p : null; }
 
 /* ---------- bancada (treino livre) ---------- */
 function rLivre() {
@@ -1166,6 +1544,12 @@ function rLivre() {
     seg.appendChild(b);
   });
   $('#livreAvisoNota').textContent = lv.aviso == null ? 'O padrão fica parado.' : `${AVISOS[lv.aviso]}. ${S.cfg.mic ? 'Muda depois de 4 compassos limpos.' : 'Muda a cada 4 compassos.'}`;
+  const pg = $('#livreProg'); pg.innerHTML = '';
+  [['c', 'Só C'], ['pop', 'C G Am F'], ['anos50', 'C Am F G'], ['menor', 'Am Dm E Am'], ['em', 'Em C G D']].forEach(([k, t]) => {
+    const b = el('button', lv.prog === k ? 'on' : '', t.replace(/\bF\b/g, 'F7M'));
+    b.onclick = () => { lv.prog = k; salvar(); rLivre(); };
+    pg.appendChild(b);
+  });
 }
 $('#livreBpm').oninput = e => { S.livre.bpm = +e.target.value; $('#livreBpmTxt').innerHTML = visor(S.livre.bpm, 'bpm'); salvar(); };
 $('#livreIr').onclick = () => abrirLivre();
@@ -1214,6 +1598,7 @@ function rPainel() {
 function rAjustes() {
   $('#aj-mic').classList.toggle('on', S.cfg.mic);
   $('#aj-lib').classList.toggle('on', S.cfg.liberar);
+  $('#aj-banda').classList.toggle('on', S.cfg.banda);
   $('#aj-vol').value = S.cfg.vol;
   $('#aj-calTxt').textContent = S.cfg.lat == null ? 'Ainda não calibrado.' : `Atraso medido: ${Math.round(S.cfg.lat * 1000)} ms · limiar ${S.cfg.thr ? S.cfg.thr.toFixed(3) : '—'}`;
   const seg = $('#aj-meta'); seg.innerHTML = '';
@@ -1225,6 +1610,7 @@ function rAjustes() {
 }
 $('#aj-mic').onclick = () => { S.cfg.mic = !S.cfg.mic; salvar(); rAjustes(); };
 $('#aj-lib').onclick = () => { S.cfg.liberar = !S.cfg.liberar; salvar(); rAjustes(); };
+$('#aj-banda').onclick = () => { S.cfg.banda = !S.cfg.banda; salvar(); rAjustes(); };
 $('#aj-vol').oninput = e => { S.cfg.vol = +e.target.value; salvar(); };
 $('#aj-vol').onchange = () => { const c = audio(); clique(c.currentTime + 0.05, true, A.clickBus); };
 $('#aj-cal').onclick = () => abrirCalib(() => ir('ajustes'));
