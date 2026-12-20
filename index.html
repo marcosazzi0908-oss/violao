@@ -270,6 +270,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
 .acordes:has(.acDepois .diag){flex-wrap:nowrap}
 .acordes .acAgora,.acordes .acDepois{min-width:0}
 .acordes .acDepois .quando{max-width:76px}
+.acordes .acDepois.igual{border-style:dotted}
 @media (max-width:420px){.acordes{gap:6px;margin:0 0 10px}.acordes .diag{width:84px}.acordes .acDepois .diag{width:60px}.acordes .ac{font-size:26px}.acordes .acDepois .ac{font-size:21px}.acordes .acAgora,.acordes .acDepois{gap:5px}.acordes .acDepois{padding:4px 5px}}
 .corpo{width:100%;display:flex;justify-content:center}
 /* dedilhado: as 6 cordas (1ª em cima, como na tablatura) com a ficha do dedo */
@@ -1558,7 +1559,8 @@ function cabecalho(L, b) {
     const f = ACORDES[agora].f;
     box.innerHTML = `<div class="acAgora">${diag ? diagrama(agora) : ''}<div class="acTxt"><small class="rot">agora</small><span class="ac f-${f}">${nomeAc(agora)}</span><span class="fn">${FUNCAO[f]}</span></div></div>`
       + (L.escala ? braco(agora) : '')
-      + (depois ? `<div class="acDepois">${diag ? diagrama(depois, 74) : ''}<div class="acTxt"><small class="rot">depois</small><span class="ac f-${ACORDES[depois].f}">${nomeAc(depois)}</span>${quando}</div></div>` : '');
+      + (depois ? `<div class="acDepois">${diag ? diagrama(depois, 74) : ''}<div class="acTxt"><small class="rot">depois</small><span class="ac f-${ACORDES[depois].f}">${nomeAc(depois)}</span>${quando}</div></div>`
+        : `<div class="acDepois igual">${diag ? diagrama(agora, 74) : ''}<div class="acTxt"><small class="rot">depois</small><span class="ac f-${f}">${nomeAc(agora)}</span><small class="quando">sem troca</small></div></div>`);
   }
 }
 // no último tempo antes da troca, o "depois" acende: hora de mudar a mão
