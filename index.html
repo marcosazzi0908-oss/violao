@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2B1B12">
+<meta name="theme-color" content="#34372F">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -13,237 +13,312 @@
 <title>Dedos de Bolso</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&display=swap">
 <style>
+/* Pedaleira: placa de carpete grafite-oliva, pedais em pintura eletrostática, serigrafia creme, LEDs. */
 :root{
-  --bg:#F4EDE1; --surface:#FFFBF4; --ink:#2B1B12; --muted:#76604F; --line:#E4D7C4; --line-2:#CDBBA2;
-  --accent:#B4532A; --accent-soft:#F5DCCB;
-  --teal:#2F6B63; --teal-soft:#D7E9E4;
-  --ok:#2F7A4B; --ok-soft:#DCEFE2; --bad:#B23A3A; --bad-soft:#F6DADA;
-  --azul:#4F78B8; --azul-esc:#2F548F; --azul-soft:#DCE7F6;
-  --amb:#E9A23B; --amb-soft:#FBE9C8; --amb-ink:#7A4C08;
-  --r:14px;
+  --placa:#34372F; --placa-2:#2B2E27; --fibra:rgba(255,255,255,.035);
+  --serig:#F4ECD8; --papel:#F1E8D2; --tinta:#26241D; --tinta-2:#5F5A4C;
+  --azul:#2F5DA8; --azul-esc:#1D3D73;
+  --led-r:#FF4A3D; --led-g:#5BE37D; --led-a:#FFB321; --led-off:#4A3B36;
+  --metal-1:#E9E9E4; --metal-2:#9EA09A; --metal-3:#6C6E69;
+  --sombra:0 6px 0 rgba(0,0,0,.35);
+  --disp:'Big Shoulders Display',Impact,'Arial Narrow',sans-serif;
+  --corpo:Barlow,'Segoe UI',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;color:var(--serig);font:17px/1.5 var(--corpo);-webkit-tap-highlight-color:transparent;
+  background:var(--placa);
+  background-image:repeating-linear-gradient(45deg,var(--fibra) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,var(--fibra) 0 2px,transparent 2px 6px)}
 button{font:inherit;color:inherit;cursor:pointer}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.2}
-#app{max-width:820px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-header.top{display:flex;align-items:center;gap:10px;padding:12px 16px}
-header.top h1{font-size:21px;flex:1}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:500;white-space:nowrap}
-.icone{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:18px}
-main{flex:1;padding:4px 16px 96px;display:none}
+button:focus-visible{outline:3px solid var(--led-a);outline-offset:3px}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1;font-weight:800;letter-spacing:.01em}
+#app{max-width:760px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;padding:6px 16px 104px;display:none}
 main.on{display:block}
-nav.baixo{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}
-nav.baixo button{flex:0 1 150px;border:0;background:none;border-radius:12px;padding:6px 4px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center}
-nav.baixo button b{font-size:20px;font-weight:400}
-nav.baixo button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:10px 0}
-.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:600;font-size:17px}
-.btn.pri{background:var(--accent);color:#fff}
-.btn.sec{background:var(--surface);border:1px solid var(--line-2)}
-.btn.grande{width:100%;padding:16px}
-.mut{color:var(--muted);font-size:14px}
-.linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-/* meta diária */
-.meta{display:flex;align-items:center;gap:14px}
-.meta .anel{--p:0;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
-.meta .anel span{width:44px;height:44px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:13px;font-weight:600}
-/* trilha */
-.unid{margin:22px 0 6px}
-.unid h2{font-size:20px}
-.unid .tag{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;background:var(--amb-soft);color:var(--amb-ink);font-size:13px;font-weight:500}
-.unid.bloq{opacity:.55}
-.nos{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}
-.no{display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:2px}
-.no .bola{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--azul);color:#fff;box-shadow:0 5px 0 var(--azul-esc)}
-.no.feito .bola{background:var(--teal);box-shadow:0 5px 0 #1F4A44}
-.no.chefe .bola{background:var(--accent);box-shadow:0 5px 0 #7E3519}
-.no.bloq .bola{background:var(--line-2);box-shadow:0 5px 0 #A8977F;color:#fff}
-.no .nome{font-size:13px;margin-top:8px;color:var(--muted);max-width:150px;text-align:center;line-height:1.25}
-.no .est{font-size:14px;letter-spacing:1px;height:18px;color:var(--amb)}
-/* exercício */
-#v-ex{padding-bottom:24px}
-.exTopo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px}
-.exTopo h2{font-size:18px;flex:1;min-width:150px}
-.palco{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 10px 10px;margin:12px 0;position:relative;user-select:none}
-.setas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
-.cel{display:flex;flex-direction:column;align-items:center;border-radius:12px;padding:6px 0 4px;transition:background .12s}
-.cel svg{width:100%;max-width:62px;height:auto;aspect-ratio:40/72}
-.cel path{fill:#fff;stroke:#8C7B6A;stroke-width:1.6;transition:fill .08s}
-.cel.hit path{fill:var(--azul);stroke:var(--azul-esc)}
-.cel.ativo{background:var(--azul-soft)}
-.cel.ativo.hit path{fill:#2B5FAF}
-.cel.aviso{background:var(--amb-soft);outline:2px solid var(--amb)}
-.cel.mudou{outline:2px dashed var(--amb)}
-.cel .lb{font-size:15px;color:var(--muted);margin-top:2px;font-weight:500}
-.cel .fb{width:11px;height:11px;border-radius:50%;margin-top:4px;background:transparent}
-.cel .fb.p{background:var(--ok)} .cel .fb.b{background:#8CC49E} .cel .fb.x{background:var(--bad)}
-.bolinha{height:14px;position:relative;margin-top:2px}
-.bolinha i{position:absolute;top:0;width:14px;height:14px;border-radius:50%;background:var(--teal);transform:translateX(-50%);transition:left .05s linear}
-.contagem{position:absolute;inset:0;display:none;place-items:center;font:700 92px/1 Fraunces,serif;color:var(--accent);background:rgba(255,251,244,.86);border-radius:18px}
-.contagem.on{display:grid}
-.avisoTxt{min-height:40px;margin-top:8px;padding:8px 12px;border-radius:10px;font-size:15px;font-weight:500;visibility:hidden}
-.avisoTxt.on{visibility:visible;background:var(--amb-soft);color:var(--amb-ink)}
-.avisoTxt.erro{visibility:visible;background:var(--bad-soft);color:var(--bad)}
-.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}
-.prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
-.progTxt{font-size:13px;color:var(--muted);margin-top:4px}
-.combo.pulso{animation:pulso .25s}
-@keyframes pulso{50%{transform:scale(1.18)}}
-.exBotoes{display:flex;gap:10px;margin-top:6px}
-.exBotoes .btn{flex:1}
-/* resultado */
-.estrelas{font-size:48px;letter-spacing:6px;text-align:center;margin:8px 0}
-.estrelas .apagada{filter:grayscale(1);opacity:.25}
-.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.met{background:var(--bg);border-radius:12px;padding:10px 12px}
-.met small{display:block;color:var(--muted);font-size:13px}
-.met b{font-size:22px;font-weight:600}
-.teoria{border-left:4px solid var(--teal);border-radius:0;background:var(--teal-soft);padding:12px 14px;margin:14px 0}
-.teoria h3{font-size:16px;margin-bottom:4px}
-.honra{display:flex;gap:10px}
-.honra button{flex:1;border:1px solid var(--line-2);background:var(--surface);border-radius:14px;padding:14px 6px;font-size:34px;display:flex;flex-direction:column;align-items:center}
-.honra button small{font-size:13px;color:var(--muted)}
-/* livre */
-.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
-.pad{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 6px 6px}
-.pad.on{border-color:var(--accent);background:var(--accent-soft)}
+.mut{color:var(--tinta-2);font-size:15px}
+.placaTxt{color:#BDB8A6}
+
+/* ---------- cabeçalho: régua de metal ---------- */
+header.top{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+header.top h1{font-size:34px;flex:1;color:var(--serig);font-weight:900}
+.visor{display:inline-flex;align-items:baseline;gap:6px;padding:4px 10px 3px;border-radius:6px;background:#15130F;box-shadow:inset 0 2px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.08);
+  font:800 22px/1 var(--disp);color:var(--led-r);text-shadow:0 0 6px rgba(255,74,61,.55)}
+.visor small{font:500 12px/1 var(--corpo);color:#9C978A;text-shadow:none}
+.visor.verde{color:var(--led-g);text-shadow:0 0 6px rgba(91,227,125,.5)}
+.visor.ambar{color:var(--led-a);text-shadow:0 0 6px rgba(255,179,33,.5)}
+.parafuso{width:42px;height:42px;border-radius:50%;border:0;flex:none;font-size:18px;color:var(--tinta);
+  background:radial-gradient(circle at 35% 30%,var(--metal-1),var(--metal-2) 60%,var(--metal-3));box-shadow:0 3px 0 rgba(0,0,0,.4)}
+
+/* ---------- pedal (unidade da trilha) ---------- */
+.pedal{--cor:#E3B23C;--ink:#2A2414;position:relative;background:var(--cor);color:var(--ink);border-radius:18px;padding:20px 20px 22px;box-shadow:var(--sombra),inset 0 -4px 0 rgba(0,0,0,.12)}
+.pedal::before,.pedal::after{content:'';position:absolute;top:9px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,#0004);box-shadow:0 0 0 1px #0002}
+.pedal::before{left:9px} .pedal::after{right:9px}
+.pedal .pes::before,.pedal .pes::after{content:'';position:absolute;bottom:9px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,#0004);box-shadow:0 0 0 1px #0002}
+.pedal .pes::before{left:9px} .pedal .pes::after{right:9px}
+.pedal h2{font-size:40px;font-weight:900;color:var(--ink)}
+.pedal .sub{font-size:15px;margin-top:4px;opacity:.85;max-width:34ch}
+.pedalTopo{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.bloq .pedal{filter:grayscale(.85) brightness(.62)}
+.cabo{height:34px;margin:0 auto;width:10px;background:#16150F;border-radius:5px;position:relative}
+.cabo::before,.cabo::after{content:'';position:absolute;left:-5px;width:20px;height:10px;border-radius:3px;background:linear-gradient(90deg,var(--metal-3),var(--metal-1),var(--metal-3))}
+.cabo::before{top:-2px} .cabo::after{bottom:-2px}
+.cabo.solto{background:none}
+.cabo.solto::before{background:linear-gradient(90deg,var(--metal-3),var(--metal-1),var(--metal-3))}
+.cabo.solto::after{display:none}
+
+/* botão rotativo (aviso) */
+.knob{display:flex;flex-direction:column;align-items:center;flex:none}
+.knob svg{width:74px;height:62px}
+.knob span{font-size:13px;font-weight:600;margin-top:-2px}
+
+/* teclas de lição */
+.teclas{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-top:18px}
+.tecla{border:0;border-radius:10px;background:var(--serig);color:var(--tinta);padding:8px 8px 7px;box-shadow:0 4px 0 rgba(0,0,0,.28);text-align:left;display:flex;flex-direction:column;gap:5px}
+.tecla:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.tecla .rot{font:800 15px/1.05 var(--disp)}
+.tecla .leds{display:flex;gap:4px}
+.tecla .leds i{width:9px;height:9px;border-radius:50%;background:var(--led-off)}
+.tecla .leds i.on{background:var(--led-a);box-shadow:0 0 6px var(--led-a)}
+.tecla.trava{opacity:.55}
+.tecla.trava .rot::after{content:' 🔒';font-size:12px}
 .mini{display:grid;grid-template-columns:repeat(8,1fr);gap:1px}
 .mini svg{width:100%;height:auto;aspect-ratio:40/72}
-.mini path{fill:#fff;stroke:#8C7B6A;stroke-width:3}
+.mini path{fill:none;stroke:var(--tinta-2);stroke-width:3.4}
 .mini .h path{fill:var(--azul);stroke:var(--azul-esc)}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px}
-.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-input[type=range]{width:100%;accent-color:var(--accent)}
+
+/* footswitch */
+.pe{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:20px}
+.footswitch{width:84px;height:84px;border-radius:50%;border:0;position:relative;
+  background:radial-gradient(circle at 38% 32%,#FFFFFF,var(--metal-1) 30%,var(--metal-2) 62%,var(--metal-3));
+  box-shadow:0 0 0 7px rgba(0,0,0,.18),0 6px 0 7px rgba(0,0,0,.25)}
+.footswitch::after{content:'';position:absolute;inset:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--metal-1),var(--metal-2));box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
+.footswitch:active{transform:translateY(3px)}
+.pe .ledPe{width:12px;height:12px;border-radius:50%;background:var(--led-off)}
+.pe .ledPe.on{background:var(--led-r);box-shadow:0 0 10px var(--led-r)}
+.pe .rot{font:800 18px/1 var(--disp)}
+.pe .est{font-size:15px;letter-spacing:2px;min-height:18px}
+
+/* medidor da meta do dia */
+.medMeta{display:flex;align-items:center;gap:12px;margin:2px 0 18px}
+.escada{display:flex;gap:3px;flex:1}
+.escada i{flex:1;height:14px;border-radius:2px;background:#22241F;box-shadow:inset 0 1px 0 rgba(0,0,0,.5)}
+.escada i.on{background:var(--led-g);box-shadow:0 0 5px rgba(91,227,125,.6)}
+.escada i.on:nth-last-child(-n+2){background:var(--led-a);box-shadow:0 0 5px rgba(255,179,33,.6)}
+
+/* ---------- exercício: o pedal-sequenciador ---------- */
+#v-ex{padding:10px 12px 20px}
+.exTopo{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.exTopo h2{font-size:30px;flex:1;min-width:0}
+.visores{display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 14px}
+.janela{background:var(--papel);border-radius:12px;padding:12px 8px 10px;box-shadow:inset 0 3px 0 rgba(0,0,0,.14);position:relative;user-select:none}
+.setas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.cel{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px 0 4px}
+.cel .led{width:13px;height:13px;border-radius:50%;background:#CFC5AC;margin-bottom:8px;box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.cel.ativo .led{background:var(--led-r);box-shadow:0 0 10px var(--led-r)}
+.cel svg{width:100%;max-width:60px;height:auto;aspect-ratio:40/72}
+.cel path{fill:none;stroke:#8E846E;stroke-width:1.8}
+.cel.hit path{fill:var(--azul);stroke:var(--azul-esc)}
+.cel.ativo path{stroke-width:2.6}
+.cel.aviso{background:#FBE2A6}
+.cel.aviso .led{background:var(--led-a);box-shadow:0 0 10px var(--led-a);animation:pisca .5s steps(1) infinite}
+@keyframes pisca{50%{opacity:.25}}
+.cel.mudou{box-shadow:inset 0 0 0 2px var(--led-a)}
+.cel .lb{font:800 20px/1 var(--disp);color:var(--tinta);margin-top:4px}
+.cel:nth-child(even) .lb{color:#8E846E;font-weight:700}
+.cel .fb{width:8px;height:8px;border-radius:50%;margin-top:5px}
+.cel .fb.p{background:#1E9C4A} .cel .fb.b{background:#86C79A} .cel .fb.x{background:#D3322A}
+.contagem{position:absolute;inset:0;display:none;place-items:center;font:900 110px/1 var(--disp);color:var(--led-r);background:rgba(21,19,15,.92);border-radius:12px;text-shadow:0 0 18px rgba(255,74,61,.6)}
+.contagem.on{display:grid}
+.faixa{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:8px;font-weight:600;font-size:16px;background:rgba(0,0,0,.12);color:inherit;opacity:.55}
+.faixa.on{background:#15130F;color:var(--led-a);opacity:1}
+.faixa.erro{background:#15130F;color:var(--led-r);opacity:1}
+.progLeds{display:flex;gap:4px;margin-top:14px}
+.progLeds i{flex:1;height:8px;border-radius:2px;background:rgba(0,0,0,.25)}
+.progLeds i.on{background:var(--ink)}
+.progTxt{font-size:14px;margin-top:6px;opacity:.85}
+.exPe{display:flex;align-items:flex-end;justify-content:center;gap:28px;margin-top:6px}
+.btnTexto{border:2px solid currentColor;background:none;border-radius:999px;padding:8px 16px;font-weight:600;margin-bottom:30px}
+.nota{font-size:14px;color:#BDB8A6;margin:14px 4px 0}
+.pulso{animation:pulso .25s}
+@keyframes pulso{50%{transform:scale(1.15)}}
+
+/* ---------- folha de manual (resultado, ajustes, painel) ---------- */
+.folha{background:var(--papel);color:var(--tinta);border-radius:4px;padding:20px 18px;margin:12px 0;box-shadow:0 5px 0 rgba(0,0,0,.3);position:relative}
+.folha::before{content:'';position:absolute;top:-8px;left:50%;width:70px;height:18px;transform:translateX(-50%) rotate(-2deg);background:rgba(244,236,216,.55);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.folha h2{font-size:34px;color:var(--tinta)}
+.folha h3{font-size:22px}
+.estrelas{display:flex;gap:18px;justify-content:center;margin:16px 0 8px}
+.estrelas i{width:30px;height:30px;border-radius:50%;background:#C9BFA6;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.estrelas i.on{background:var(--led-a);box-shadow:0 0 16px var(--led-a),inset 0 -3px 0 rgba(0,0,0,.15)}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.leitura{background:#15130F;border-radius:8px;padding:9px 12px}
+.leitura small{display:block;color:#9C978A;font-size:13px}
+.leitura b{font:800 28px/1.1 var(--disp);color:var(--led-r);text-shadow:0 0 6px rgba(255,74,61,.45)}
+.teoria{border-top:2px dashed #BFB396;margin-top:16px;padding-top:12px}
+.teoria h3{font-size:22px;margin-bottom:4px}
+.honra{display:flex;gap:10px;margin-top:14px}
+.honra button{flex:1;border:0;background:#E3D8BD;border-radius:10px;padding:14px 6px;font-size:34px;display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.honra button small{font-size:14px;color:var(--tinta-2)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:10px;padding:12px 18px;font:800 20px/1 var(--disp);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.btn.pri{background:var(--tinta);color:var(--serig)}
+.btn.sec{background:#E3D8BD;color:var(--tinta)}
+.btn.grande{width:100%;padding:16px}
+.linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ponteiro de tempo (painel) */
+.ponteiro{display:block;margin:6px auto 0;width:100%;max-width:340px}
+
+/* livre */
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+.pad{border:0;border-radius:10px;background:var(--serig);padding:9px 8px 7px;box-shadow:0 4px 0 rgba(0,0,0,.28);color:var(--tinta)}
+.pad.on{outline:4px solid var(--ink);outline-offset:2px}
+.pad .rot{font:800 15px/1 var(--disp);margin-top:5px}
+.chave{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chave button{border:0;border-radius:6px;padding:8px 12px;background:rgba(0,0,0,.16);font-weight:600;font-size:15px}
+.chave button.on{background:var(--ink);color:var(--cor)}
+.fader{display:flex;align-items:center;gap:14px;margin-top:10px}
+input[type=range]{flex:1;width:100%;accent-color:var(--tinta);height:28px}
+.secao{margin-top:20px}
+.secao h3{font-size:24px}
+
 /* ajustes */
-.op{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.op{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #D6CBB0}
 .op:last-child{border-bottom:0}
-.sw{width:50px;height:30px;border-radius:15px;border:0;background:var(--line-2);position:relative;flex:none}
-.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
-.sw.on{background:var(--teal)} .sw.on::after{left:23px}
-.medidor{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0}
-.medidor i{display:block;height:100%;width:0;background:var(--teal)}
-.medidor i.alto{background:var(--accent)}
-.passo{font-size:15px}
-.nota{font-size:13px;color:var(--muted);margin-top:6px}
-@media (orientation:landscape) and (max-height:500px){
+.sw{width:54px;height:30px;border-radius:15px;border:0;background:#C9BFA6;position:relative;flex:none;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--metal-2));transition:left .15s}
+.sw.on{background:var(--led-g)} .sw.on::after{left:27px}
+.medidor{height:12px;border-radius:3px;background:#15130F;overflow:hidden;margin:10px 0}
+.medidor i{display:block;height:100%;width:0;background:var(--led-g)}
+.medidor i.alto{background:var(--led-r)}
+
+/* navegação: régua de chaves */
+nav.baixo{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(#55574F,#3C3E37);box-shadow:0 -2px 0 rgba(0,0,0,.35)}
+nav.baixo button{flex:0 1 150px;border:0;border-radius:8px;padding:8px 4px 7px;background:#2A2C26;color:#BDB8A6;font:800 18px/1 var(--disp);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+nav.baixo button i{width:9px;height:9px;border-radius:50%;background:var(--led-off)}
+nav.baixo button.on{color:var(--serig)}
+nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
+
+@media (orientation:landscape) and (max-height:520px){
   header.top{padding:6px 16px}
-  .palco{padding:8px 10px 6px;margin:6px 0}
-  .cel svg{max-width:54px}
-  .estrelas{font-size:36px}
+  #v-ex .pedal{padding:12px 14px}
+  .exTopo h2{font-size:24px}
+  .cel svg{max-width:46px}
+  .cel .led{margin-bottom:4px}
+  .footswitch{width:64px;height:64px}
+  .footswitch::after{inset:16px}
 }
+@media (prefers-reduced-motion:reduce){ .cel.aviso .led{animation:none} .pulso{animation:none} }
 </style>
 
 <div id="app">
 <header class="top" id="topo">
-  <h1>🎸 Dedos de Bolso</h1>
-  <span class="chip" id="c-seq" title="Dias seguidos">🔥 0</span>
-  <span class="chip" id="c-xp" title="Experiência">⭐ 0</span>
-  <button class="icone" id="b-ajustes" aria-label="Ajustes">⚙</button>
+  <h1>Dedos de Bolso</h1>
+  <span class="visor" id="c-seq" title="Dias seguidos">0<small>dias</small></span>
+  <span class="visor ambar" id="c-xp" title="Experiência">0<small>xp</small></span>
+  <button class="parafuso" id="b-ajustes" aria-label="Ajustes">⚙</button>
 </header>
 
-<!-- TRILHA -->
+<!-- TRILHA: a pedaleira -->
 <main id="v-trilha" class="on">
-  <div class="card meta">
-    <div class="anel" id="anel"><span id="anelTxt">0′</span></div>
-    <div>
-      <b id="metaTxt">Meta do dia: 10 min</b>
-      <div class="mut" id="metaSub">Toque um pouco todo dia — o pêndulo agradece.</div>
-    </div>
+  <div class="medMeta">
+    <span class="visor verde" id="anelTxt">0<small>min</small></span>
+    <div class="escada" id="escada"></div>
   </div>
+  <p class="placaTxt" id="metaSub" style="margin:-10px 0 18px;font-size:15px"></p>
   <div id="trilha"></div>
 </main>
 
 <!-- EXERCÍCIO -->
 <main id="v-ex">
-  <div class="exTopo">
-    <button class="icone" id="b-voltar" aria-label="Voltar">←</button>
-    <h2 id="exNome">—</h2>
-    <span class="chip" id="exBpm">♩ 60</span>
-    <span class="chip combo" id="exCombo">🔥 0</span>
-    <span class="chip" id="exMic">🎤</span>
+  <div class="pedal" id="exPedal"><span class="pes"></span>
+    <div class="exTopo">
+      <button class="parafuso" id="b-voltar" aria-label="Voltar">←</button>
+      <h2 id="exNome">—</h2>
+    </div>
+    <div class="visores">
+      <span class="visor" id="exBpm">60<small>bpm</small></span>
+      <span class="visor ambar" id="exCombo">0<small>combo</small></span>
+      <span class="visor verde" id="exMic">mic<small>confere</small></span>
+    </div>
+    <div class="janela">
+      <div class="setas" id="setas"></div>
+      <div class="contagem" id="contagem">1</div>
+    </div>
+    <div class="faixa" id="avisoTxt">.</div>
+    <div class="progLeds" id="progLeds"></div>
+    <div class="progTxt" id="progTxt">—</div>
+    <div class="exPe" id="exBotoes"></div>
   </div>
-  <div class="palco" id="palco">
-    <div class="setas" id="setas"></div>
-    <div class="bolinha" id="bolinha"><i></i></div>
-    <div class="contagem" id="contagem">1</div>
-  </div>
-  <div class="avisoTxt" id="avisoTxt">.</div>
-  <div class="prog"><i id="progBar"></i></div>
-  <div class="progTxt" id="progTxt">—</div>
-  <div class="exBotoes" id="exBotoes"></div>
   <p class="nota" id="exNota"></p>
 </main>
 
 <!-- RESULTADO -->
 <main id="v-res">
-  <div class="card" id="resCard"></div>
+  <div class="folha" id="resCard"></div>
 </main>
 
-<!-- TREINO LIVRE -->
+<!-- TREINO LIVRE: pedal de bancada -->
 <main id="v-livre">
-  <h2 style="margin:8px 0 4px">Treino livre</h2>
-  <p class="mut" style="margin:0 0 6px">Escolha o padrão, o andamento e o aviso. Toca até você parar.</p>
-  <div class="card">
-    <b>Padrão de partida</b>
-    <div class="pads" id="livrePads" style="margin-top:8px"></div>
+  <div class="pedal" style="--cor:#C9D6CF;--ink:#1F2B27"><span class="pes"></span>
+    <h2>Bancada</h2>
+    <p class="sub">Treino livre: escolha o padrão, o andamento e as mudanças. Toca até você parar.</p>
+    <div class="secao"><h3>Padrão de partida</h3><div class="pads" id="livrePads"></div></div>
+    <div class="secao"><h3>Andamento</h3>
+      <div class="fader"><input type="range" id="livreBpm" min="40" max="160" step="2" value="70" aria-label="Andamento"><span class="visor" id="livreBpmTxt">70<small>bpm</small></span></div>
+    </div>
+    <div class="secao"><h3>Mudanças</h3><div class="chave" id="livreAviso"></div><p class="sub" id="livreAvisoNota" style="margin-top:8px"></p></div>
+    <div class="pe"><span class="ledPe" id="livreLed"></span><button class="footswitch" id="livreIr" aria-label="Começar"></button><span class="rot">Começar</span></div>
   </div>
-  <div class="card">
-    <div class="linha" style="justify-content:space-between"><b>Andamento</b><span class="chip" id="livreBpmTxt">♩ 70</span></div>
-    <input type="range" id="livreBpm" min="40" max="160" step="2" value="70">
-  </div>
-  <div class="card">
-    <b>Mudanças</b>
-    <div class="seg" id="livreAviso" style="margin-top:8px"></div>
-    <p class="nota" id="livreAvisoNota"></p>
-  </div>
-  <button class="btn pri grande" id="livreIr">Começar</button>
 </main>
 
 <!-- PAINEL -->
 <main id="v-painel">
-  <h2 style="margin:8px 0">Painel</h2>
+  <div class="folha">
+    <h2>Seu tempo</h2>
+    <svg class="ponteiro" id="ponteiro" viewBox="0 0 340 200" role="img" aria-label="Tendência de tempo"></svg>
+    <p id="painelTend" style="margin:4px 0 0;text-align:center"></p>
+  </div>
   <div class="grade" id="painelMet"></div>
-  <div class="card" id="painelTend"></div>
-  <div class="card"><b>Últimas sessões</b><div id="painelHist" style="margin-top:6px"></div></div>
-  <div class="card"><b>Recordes de andamento</b><div id="painelBpm" style="margin-top:6px"></div></div>
+  <div class="folha"><h3>Últimas sessões</h3><div id="painelHist" style="margin-top:6px"></div></div>
+  <div class="folha"><h3>Recordes de andamento</h3><div id="painelBpm" style="margin-top:6px"></div></div>
 </main>
 
-<!-- AJUSTES -->
+<!-- AJUSTES: a tampa de trás -->
 <main id="v-ajustes">
-  <div class="linha" style="margin:6px 0"><button class="icone" id="b-ajVoltar" aria-label="Voltar">←</button><h2>Ajustes</h2></div>
-  <div class="card">
-    <div class="op"><div><b>Conferir pelo microfone</b><div class="mut">Desligado = modo honra: você avalia no fim.</div></div><button class="sw" id="aj-mic" aria-label="Microfone"></button></div>
+  <div class="linha" style="margin:6px 0 10px"><button class="parafuso" id="b-ajVoltar" aria-label="Voltar">←</button><h2 style="font-size:34px">Ajustes</h2></div>
+  <div class="folha">
+    <div class="op"><div><b>Conferir pelo microfone</b><div class="mut">Desligado, vale o modo honra: você avalia no fim.</div></div><button class="sw" id="aj-mic" aria-label="Microfone"></button></div>
     <div class="op"><div><b>Calibração</b><div class="mut" id="aj-calTxt">Ainda não calibrado.</div></div><button class="btn sec" id="aj-cal">Calibrar</button></div>
-    <div class="op" style="display:block"><b>Volume do clique</b><input type="range" id="aj-vol" min="0.1" max="1" step="0.05"></div>
-    <div class="op" style="display:block"><b>Meta diária</b><div class="seg" id="aj-meta" style="margin-top:6px"></div></div>
-    <div class="op"><div><b>Liberar todas as lições</b><div class="mut">Para pular etapas que você já domina.</div></div><button class="sw" id="aj-lib" aria-label="Liberar"></button></div>
+    <div class="op" style="display:block"><b>Volume do clique</b><input type="range" id="aj-vol" min="0.1" max="1" step="0.05" aria-label="Volume do clique"></div>
+    <div class="op" style="display:block"><b>Meta diária</b><div class="chave" id="aj-meta" style="--ink:#26241D;--cor:#F1E8D2"></div></div>
+    <div class="op"><div><b>Liberar todas as lições</b><div class="mut">Para pular o que você já domina.</div></div><button class="sw" id="aj-lib" aria-label="Liberar"></button></div>
   </div>
-  <div class="card nota" style="margin-top:0">
-    ⚠️ Fone Bluetooth atrasa o som em 150–300 ms e atrapalha a conferência. Use o alto-falante do celular ou fone com fio.<br>
-    O microfone só confere <b>quando</b> você bate e se a seta branca ficou em silêncio. A direção ↓↑ fica por sua conta: a mão desce no tempo e sobe no “e”.
+  <div class="folha mut" style="font-size:15px">
+    Fone Bluetooth atrasa o som em 150 a 300 ms e atrapalha a conferência. Use o alto-falante do celular ou fone com fio.<br><br>
+    O microfone confere <b>quando</b> você bate e se a seta branca ficou em silêncio. A direção fica por sua conta: a mão desce no tempo e sobe no “e”.
   </div>
   <button class="btn sec" id="aj-zerar" style="margin-top:6px">Apagar progresso</button>
 </main>
 
 <!-- CALIBRAÇÃO -->
 <main id="v-calib">
-  <div class="linha" style="margin:6px 0"><button class="icone" id="b-calVoltar" aria-label="Voltar">←</button><h2>Calibrar o microfone</h2></div>
-  <div class="card">
-    <p class="passo" id="calPasso">Coloque o celular onde ele vai ficar durante o treino (no suporte, perto do violão).</p>
+  <div class="linha" style="margin:6px 0 10px"><button class="parafuso" id="b-calVoltar" aria-label="Voltar">←</button><h2 style="font-size:34px">Calibrar</h2></div>
+  <div class="folha">
+    <p id="calPasso">Coloque o celular onde ele vai ficar durante o treino, no suporte, perto do violão.</p>
     <div class="medidor"><i id="calMed"></i></div>
-    <p class="nota" id="calNota">Dois passos, uns 15 segundos: primeiro silêncio, depois você bate junto com o clique.</p>
+    <p class="mut" id="calNota">Dois passos, uns 15 segundos: primeiro silêncio, depois você bate junto com o clique.</p>
     <button class="btn pri grande" id="calIr">Começar a calibração</button>
   </div>
 </main>
 
 <nav class="baixo" id="nav">
-  <button data-v="trilha" class="on"><b>🗺️</b>Trilha</button>
-  <button data-v="livre"><b>🎛️</b>Livre</button>
-  <button data-v="painel"><b>📊</b>Painel</button>
+  <button data-v="trilha" class="on"><i></i>Pedaleira</button>
+  <button data-v="livre"><i></i>Bancada</button>
+  <button data-v="painel"><i></i>Painel</button>
 </nav>
 </div>
 
@@ -300,23 +375,23 @@ function licMut(id, base, o) {
   return Object.assign({ id, nome: `A partir do padrão ${base + 1}`, tipo: 'mut', base: PADROES[base] }, o);
 }
 const UNIDADES = [
-  { id: 'u1', nome: 'Pêndulo', sub: 'Os 6 padrões da apostila, sem mudanças', licoes: [
+  { id: 'u1', cor: '#E3B23C', ink: '#2A2414', nome: 'Pêndulo', sub: 'Os 6 padrões da apostila, sem mudanças', licoes: [
     ...PADROES.map((p, i) => ({ id: 'u1-' + (i + 1), nome: 'Padrão ' + (i + 1), tipo: 'fixo', base: p, bpm0: 60, alvo: 72, metaLimpos: 4 })),
     { id: 'u1-chefe', nome: 'Chefe: os seis seguidos', tipo: 'seq', seq: PADROES, base: PADROES[0], aviso: 2, N: 2, K: PADROES.length - 1, bpm0: 60, alvo: 72, chefe: true },
   ] },
-  { id: 'u2', nome: 'Aviso longo', sub: 'A seta pisca 2 compassos antes de mudar', aviso: 2, licoes: [
+  { id: 'u2', cor: '#8CCFB4', ink: '#163A2E', nome: 'Aviso longo', sub: 'A seta pisca 2 compassos antes de mudar', aviso: 2, licoes: [
     ...[0, 1, 2, 4].map((b, i) => licMut('u2-' + (i + 1), b, { aviso: 2, N: 4, K: 3, bpm0: 60, alvo: 76 })),
     licMut('u2-chefe', 5, { nome: 'Chefe: 5 mudanças', aviso: 2, N: 3, K: 5, bpm0: 64, alvo: 80, chefe: true }),
   ] },
-  { id: 'u3', nome: 'Aviso curto', sub: 'A seta pisca 1 compasso antes', aviso: 1, licoes: [
+  { id: 'u3', cor: '#3F6FB5', ink: '#F4ECD8', nome: 'Aviso curto', sub: 'A seta pisca 1 compasso antes', aviso: 1, licoes: [
     ...[1, 2, 3, 5].map((b, i) => licMut('u3-' + (i + 1), b, { aviso: 1, N: 3, K: 4, bpm0: 64, alvo: 84 })),
     licMut('u3-chefe', 3, { nome: 'Chefe: 6 mudanças', aviso: 1, N: 3, K: 6, bpm0: 66, alvo: 88, chefe: true }),
   ] },
-  { id: 'u4', nome: 'Meio compasso', sub: 'O aviso chega no 3 do compasso anterior', aviso: 0.5, licoes: [
+  { id: 'u4', cor: '#EE7B3A', ink: '#2B1408', nome: 'Meio compasso', sub: 'O aviso chega no 3 do compasso anterior', aviso: 0.5, licoes: [
     ...[0, 2, 4, 3].map((b, i) => licMut('u4-' + (i + 1), b, { aviso: 0.5, N: 3, K: 4, bpm0: 68, alvo: 88 })),
     licMut('u4-chefe', 5, { nome: 'Chefe: 6 mudanças', aviso: 0.5, N: 3, K: 6, bpm0: 70, alvo: 92, chefe: true }),
   ] },
-  { id: 'u5', nome: 'Surpresa', sub: 'Muda sem avisar: reaja no compasso', aviso: 0, licoes: [
+  { id: 'u5', cor: '#9B2F3A', ink: '#F4ECD8', nome: 'Surpresa', sub: 'Muda sem avisar: reaja no compasso', aviso: 0, licoes: [
     ...[2, 3, 4, 5].map((b, i) => licMut('u5-' + (i + 1), b, { aviso: 0, N: 3, K: 5, bpm0: 70, alvo: 96 })),
     licMut('u5-chefe', 1, { nome: 'Chefe: 8 surpresas', aviso: 0, N: 3, K: 8, bpm0: 72, alvo: 100, chefe: true }),
   ] },
@@ -669,7 +744,7 @@ let CELS = [];
 function montarSetas() {
   const box = $('#setas'); box.innerHTML = ''; CELS = [];
   for (let s = 0; s < 8; s++) {
-    const c = el('div', 'cel', `${svgSeta(s)}<span class="lb">${ROTULOS[s]}</span><span class="fb"></span>`);
+    const c = el('div', 'cel', `<span class="led"></span>${svgSeta(s)}<span class="lb">${ROTULOS[s]}</span><span class="fb"></span>`);
     box.appendChild(c); CELS.push(c);
   }
 }
@@ -683,7 +758,9 @@ function pintar(pad, extra = {}) {
     c.querySelector('.fb').className = 'fb ' + ((extra.fb && extra.fb[s]) || '');
   }
 }
+const visor = (v, rot) => `${v}<small>${rot}</small>`;
 function pulsoCombo() { const e = $('#exCombo'); e.classList.remove('pulso'); void e.offsetWidth; e.classList.add('pulso'); }
+let ultimoCombo = -1;
 
 function desenhar() {
   const R = RUN;
@@ -718,27 +795,33 @@ function desenhar() {
   }
   if (!txt && R.erroMsg && performance.now() < R.erroAte) { txt = R.erroMsg; cls = 'erro'; }
   const av = $('#avisoTxt');
-  av.className = 'avisoTxt ' + cls; av.textContent = txt || '.';
+  av.className = 'faixa ' + cls; av.textContent = txt || (R.mic ? 'Ouvindo…' : 'Tocando');
   pintar(mostra, extra);
-  const bol = $('#bolinha i'); bol.style.left = ((s + 0.5) / 8 * 100) + '%';
-  $('#exCombo').textContent = '🔥 ' + R.combo;
+  if (R.combo !== ultimoCombo) { ultimoCombo = R.combo; $('#exCombo').innerHTML = visor(R.combo, 'combo'); }
   progresso(R, b);
+}
+
+function ledsProgresso(p) {
+  const box = $('#progLeds');
+  if (box.children.length !== 12) { box.innerHTML = ''; for (let k = 0; k < 12; k++) box.appendChild(el('i')); }
+  const n = Math.round(Math.min(1, p) * 12);
+  [...box.children].forEach((e, k) => e.classList.toggle('on', k < n));
 }
 
 function progresso(R, b) {
   let p = 0, txt = '';
   if (R.modo === 'livre') {
-    txt = R.mic ? `Compasso ${b + 1} · ${R.mutCount} mudanças · precisão ${R.nCasas ? Math.round(100 * R.nOk / R.nCasas) : 0}% · combo máx. ${R.comboMax}` : `Compasso ${b + 1} · ${R.mutCount} mudanças`;
-    p = 0;
+    txt = R.mic ? `Compasso ${b + 1}, ${R.mutCount} mudanças, precisão de ${R.nCasas ? Math.round(100 * R.nOk / R.nCasas) : 0}%, combo máximo ${R.comboMax}` : `Compasso ${b + 1}, ${R.mutCount} mudanças`;
+    p = (mod(b, 12) + 1) / 12;
   } else if (R.tipo === 'fixo') {
     if (R.mic) { p = R.limposTot / R.metaLimpos; txt = `Compassos limpos: ${R.limposTot} de ${R.metaLimpos}`; }
     else { p = (b + 1) / 8; txt = `Compasso ${b + 1} de 8`; }
   } else {
     p = R.mutCount / R.K;
-    txt = `Mudanças: ${R.mutCount} de ${R.K}` + (R.mic ? ` · passou de primeira: ${R.mutOk}` : '');
-    if (R.mic && !R.mut && R.mutCount < R.K) txt += ` · próxima depois de ${Math.max(0, R.N - R.streak)} compasso(s) limpo(s)`;
+    txt = `Mudanças: ${R.mutCount} de ${R.K}` + (R.mic ? `. De primeira: ${R.mutOk}` : '');
+    if (R.mic && !R.mut && R.mutCount < R.K) txt += `. A próxima vem depois de ${Math.max(0, R.N - R.streak)} compasso(s) limpo(s)`;
   }
-  $('#progBar').style.width = Math.min(100, p * 100) + '%';
+  ledsProgresso(p);
   $('#progTxt').textContent = txt;
 }
 
@@ -762,34 +845,60 @@ function ir(v) {
   window.scrollTo(0, 0);
 }
 function topo() {
-  $('#c-seq').textContent = '🔥 ' + sequencia();
-  $('#c-xp').textContent = '⭐ ' + S.xp;
+  const d = sequencia();
+  $('#c-seq').innerHTML = visor(d, d === 1 ? 'dia' : 'dias');
+  $('#c-xp').innerHTML = visor(S.xp, 'xp');
 }
 
+// botão rotativo: aponta o nível de aviso da unidade (2 → 1 → ½ → 0)
+function knob(aviso, ink) {
+  const pos = { 2: 0, 1: 1, 0.5: 2, 0: 3 }[aviso];
+  const ang = -120 + pos * 80, rad = a => (a - 90) * Math.PI / 180;
+  const marcas = ['2', '1', '½', '0'].map((t, k) => {
+    const a = rad(-120 + k * 80);
+    return `<text x="${37 + Math.cos(a) * 31}" y="${34 + Math.sin(a) * 27 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}" font-family="Barlow">${t}</text>`;
+  }).join('');
+  const a = rad(ang);
+  return `<div class="knob"><svg viewBox="0 0 74 62" aria-hidden="true">${marcas}
+    <circle cx="37" cy="36" r="17" fill="#1C1B18"/><circle cx="37" cy="36" r="13" fill="#2E2C27"/>
+    <line x1="37" y1="36" x2="${37 + Math.cos(a) * 15}" y2="${36 + Math.sin(a) * 15}" stroke="#F4ECD8" stroke-width="3.4" stroke-linecap="round"/></svg>
+    <span>aviso</span></div>`;
+}
+
+function miniPad(h) { return `<div class="mini">${h.map((v, s) => `<span class="${v ? 'h' : ''}">${svgSeta(s)}</span>`).join('')}</div>`; }
+const ledsEst = e => `<span class="leds">${[0, 1, 2].map(k => `<i class="${k < e ? 'on' : ''}"></i>`).join('')}</span>`;
+
 function rTrilha() {
-  const min = S.dias[hoje()] || 0, p = Math.min(100, Math.round(100 * min / S.cfg.meta));
-  $('#anel').style.setProperty('--p', p);
-  $('#anelTxt').textContent = Math.floor(min) + '′';
-  $('#metaTxt').textContent = p >= 100 ? 'Meta do dia cumprida ✅' : `Meta do dia: ${S.cfg.meta} min`;
-  $('#metaSub').textContent = p >= 100 ? 'Ótimo. O que vier agora é bônus.' : `Faltam ${Math.ceil(S.cfg.meta - min)} min. Toque um pouco todo dia — o pêndulo agradece.`;
+  const min = S.dias[hoje()] || 0, meta = S.cfg.meta;
+  $('#anelTxt').innerHTML = visor(Math.floor(min), 'de ' + meta + ' min');
+  const esc = $('#escada'); esc.innerHTML = '';
+  for (let k = 0; k < 12; k++) esc.appendChild(el('i', k < Math.round(12 * Math.min(1, min / meta)) ? 'on' : ''));
+  $('#metaSub').textContent = min >= meta ? 'Meta do dia cumprida. O que vier agora é bônus.' : `Faltam ${Math.ceil(meta - min)} min para a meta de hoje.`;
   const box = $('#trilha'); box.innerHTML = '';
   UNIDADES.forEach((u, ui) => {
     const lib = unidLiberada(ui);
-    const sec = el('section', 'unid' + (lib ? '' : ' bloq'));
-    sec.appendChild(el('h2', '', `${ui + 1}. ${u.nome}`));
-    sec.appendChild(el('div', 'mut', u.sub));
-    if (u.aviso != null) sec.appendChild(el('span', 'tag', AVISOS[u.aviso]));
-    const nos = el('div', 'nos');
+    if (ui > 0) box.appendChild(el('div', 'cabo' + (lib ? '' : ' solto')));
+    const sec = el('section', lib ? '' : 'bloq');
+    const ped = el('div', 'pedal'); ped.style.setProperty('--cor', u.cor); ped.style.setProperty('--ink', u.ink);
+    ped.innerHTML = `<span class="pes"></span><div class="pedalTopo"><div><h2>${u.nome}</h2><p class="sub">${u.sub}</p></div>${u.aviso != null ? knob(u.aviso, u.ink) : ''}</div>`;
+    const teclas = el('div', 'teclas');
+    let chefe = null;
     u.licoes.forEach((l, li) => {
       const ok = licLiberada(ui, li), e = est(l.id);
-      const off = [0, 46, 70, 46, 0, -46, -70, -46][li % 8];
-      const n = el('button', 'no' + (l.chefe ? ' chefe' : '') + (e ? ' feito' : '') + (ok ? '' : ' bloq'));
-      n.style.transform = `translateX(${off}px)`;
-      n.innerHTML = `<span class="bola">${ok ? (l.chefe ? '👹' : (e ? '✓' : '🥁')) : '🔒'}</span><span class="est">${'★'.repeat(e)}${'☆'.repeat(e ? 3 - e : 0)}</span><span class="nome">${l.nome}</span>`;
-      n.onclick = () => ok ? abrirLicao(l) : null;
-      nos.appendChild(n);
+      if (l.chefe) { chefe = { l, ok, e }; return; }
+      const t = el('button', 'tecla' + (ok ? '' : ' trava'), `${miniPad(l.base)}<span class="rot">${l.nome.replace('A partir do padrão', 'Padrão')}</span>${ledsEst(e)}`);
+      t.setAttribute('aria-label', `${l.nome}, ${e} de 3 estrelas${ok ? '' : ', bloqueada'}`);
+      t.onclick = () => ok ? abrirLicao(l) : null;
+      teclas.appendChild(t);
     });
-    sec.appendChild(nos);
+    ped.appendChild(teclas);
+    if (chefe) {
+      const pe = el('div', 'pe', `<span class="ledPe ${chefe.e ? 'on' : ''}"></span><button class="footswitch" aria-label="${chefe.l.nome}${chefe.ok ? '' : ', bloqueado'}"></button><span class="rot">${chefe.l.nome}${chefe.ok ? '' : ' 🔒'}</span>${ledsEst(chefe.e)}`);
+      pe.querySelector('.leds').style.cssText = 'display:flex;gap:4px';
+      pe.querySelector('.footswitch').onclick = () => chefe.ok ? abrirLicao(chefe.l) : null;
+      ped.appendChild(pe);
+    }
+    sec.appendChild(ped);
     box.appendChild(sec);
   });
 }
@@ -804,7 +913,7 @@ function abrirLicao(l) {
 }
 function abrirLivre() {
   const lv = S.livre;
-  ALVO = { id: 'livre', nome: 'Treino livre', modo: 'livre', base: PADROES[lv.pad], bpm: lv.bpm,
+  ALVO = { id: 'livre', nome: 'Bancada', modo: 'livre', base: PADROES[lv.pad], bpm: lv.bpm,
     tipo: lv.aviso == null ? 'fixo' : 'mut', aviso: lv.aviso == null ? 1 : lv.aviso, N: 4, K: Infinity, metaLimpos: Infinity };
   telaPronto();
 }
@@ -816,44 +925,52 @@ function metaTexto(L) {
   return `Aguente ${L.K} mudanças de seta. ${AVISOS[L.aviso]}. O 1 sempre soa.`;
 }
 
+function corDe(L) {
+  if (L.modo === 'livre') return { cor: '#C9D6CF', ink: '#1F2B27' };
+  return UNIDADES.find(u => u.id === L.unid) || UNIDADES[0];
+}
+
+function pedalPe(rotulo, ledOn, acao, aria) {
+  const pe = el('div', 'pe', `<span class="ledPe ${ledOn ? 'on' : ''}"></span><button class="footswitch" aria-label="${aria || rotulo}"></button><span class="rot">${rotulo}</span>`);
+  pe.querySelector('.footswitch').onclick = acao;
+  return pe;
+}
+
 function telaPronto() {
   const L = ALVO;
   ir('ex');
+  const k = corDe(L), ped = $('#exPedal');
+  ped.style.setProperty('--cor', k.cor); ped.style.setProperty('--ink', k.ink);
   montarSetas(); pintar(L.base);
   $('#exNome').textContent = L.nome;
-  $('#exBpm').textContent = '♩ ' + L.bpm;
-  $('#exCombo').textContent = '🔥 0';
-  $('#exMic').textContent = S.cfg.mic ? '🎤 confere' : '🤝 honra';
+  $('#exBpm').innerHTML = visor(L.bpm, 'bpm');
+  ultimoCombo = -1; $('#exCombo').innerHTML = visor(0, 'combo');
+  $('#exMic').innerHTML = S.cfg.mic ? visor('mic', 'confere') : visor('honra', 'sem mic');
   $('#contagem').classList.remove('on');
-  $('#avisoTxt').className = 'avisoTxt'; $('#avisoTxt').textContent = '.';
-  $('#progBar').style.width = '0';
-  $('#progTxt').textContent = metaTexto(L);
-  $('#bolinha i').style.left = '-20px';
+  $('#avisoTxt').className = 'faixa'; $('#avisoTxt').textContent = metaTexto(L);
+  ledsProgresso(0);
+  $('#progTxt').textContent = '';
   const box = $('#exBotoes'); box.innerHTML = '';
-  const ouvir = el('button', 'btn sec', '▶ Ouvir antes');
-  const ir_ = el('button', 'btn pri', 'Começar');
+  const ouvir = el('button', 'btnTexto', '▶ Ouvir antes');
   ouvir.onclick = () => demo(L);
-  ir_.onclick = () => comecar(L);
-  box.append(ouvir, ir_);
+  box.append(ouvir, pedalPe('Começar', false, () => comecar(L)));
   $('#exNota').textContent = S.cfg.mic
-    ? (S.cfg.lat == null ? 'Antes do primeiro treino o app calibra o microfone (15 s).' : 'Seta azul: toque. Seta branca: a mão passa sem encostar. O clique agudo marca os tempos.')
-    : 'Modo honra: no fim você diz como foi. Ligue o microfone no ⚙ para o app conferir.';
+    ? (S.cfg.lat == null ? 'Antes do primeiro treino o app calibra o microfone (15 s).' : 'Seta azul: toque. Seta vazada: a mão passa sem encostar. O LED vermelho anda no tempo; o amarelo piscando avisa a seta que vai mudar.')
+    : 'Modo honra: no fim você diz como foi. Ligue o microfone nos ajustes para o app conferir.';
 }
 
-function botaoParar(rotulo = '■ Parar') {
+function botaoParar(rotulo = 'Parar') {
   const box = $('#exBotoes'); box.innerHTML = '';
-  const b = el('button', 'btn sec grande', rotulo);
-  b.onclick = () => {
+  box.appendChild(pedalPe(rotulo, true, () => {
     const R = RUN;
     parar(true);
     if (R && R.modo === 'livre' && R.mic && R.nCasas > 0) fecharResultado(R, null); else telaPronto();
-  };
-  box.appendChild(b);
+  }));
 }
 
 function demo(L) {
   botaoParar();
-  $('#progTxt').textContent = 'Ouvindo: 2 compassos do padrão (sem mudanças).';
+  $('#avisoTxt').textContent = 'Ouça: 2 compassos do padrão, sem mudanças.';
   iniciar({ modo: 'demo', bpm: L.bpm, base: L.base, tipo: 'fixo', metaLimpos: Infinity, fimBarDemo: 2,
     aoFim: () => telaPronto() });
   RUN.fimBar = 2;
@@ -862,11 +979,11 @@ function demo(L) {
 async function comecar(L) {
   if (S.cfg.mic) {
     const err = await abrirMic();
-    if (err) { $('#exNota').textContent = '⚠️ ' + err + ' Siga no modo honra ou tente de novo.'; S.cfg.mic = false; salvar(); $('#exMic').textContent = '🤝 honra'; return; }
+    if (err) { $('#exNota').textContent = '⚠️ ' + err + ' Siga no modo honra ou tente de novo.'; S.cfg.mic = false; salvar(); $('#exMic').innerHTML = visor('honra', 'sem mic'); return; }
     if (S.cfg.lat == null && !MIC.sim) { abrirCalib(() => telaPronto()); return; }
   }
   botaoParar();
-  $('#exNota').textContent = 'Seta azul: toque. Seta branca: a mão passa sem encostar. Amarelo piscando = essa seta vai mudar.';
+  $('#exNota').textContent = 'Seta azul: toque. Seta vazada: a mão passa sem encostar. Amarelo piscando: essa seta vai mudar.';
   iniciar(Object.assign({}, L, { aoFim: R => resultado(R) }));
 }
 
@@ -929,88 +1046,101 @@ function fecharResultado(R, honra) {
   ir('res');
   const card = $('#resCard'); card.innerHTML = '';
   if (L.modo === 'licao') {
-    const titulo = chegou || honra != null ? (estrelas >= 2 ? 'Mandou bem!' : estrelas === 1 ? 'Passou!' : 'Quase lá') : 'Não deu desta vez';
+    const titulo = chegou || honra != null ? (estrelas >= 2 ? 'Mandou bem' : estrelas === 1 ? 'Passou' : 'Quase lá') : 'Não deu desta vez';
     card.appendChild(el('h2', '', titulo));
-    card.appendChild(el('div', 'estrelas', [0, 1, 2].map(k => `<span class="${k < estrelas ? '' : 'apagada'}">⭐</span>`).join('')));
-    const crit = L.tipo === 'fixo' ? 'precisão ≥ 90%' : 'nenhuma mudança quebrada e precisão ≥ 85%';
-    card.appendChild(el('p', 'mut', `⭐ chegou ao fim · ⭐⭐ ${crit} · ⭐⭐⭐ no andamento alvo (♩ ${L.alvo})`));
-  } else card.appendChild(el('h2', '', 'Treino livre'));
+    card.appendChild(el('div', 'estrelas', [0, 1, 2].map(k => `<i class="${k < estrelas ? 'on' : ''}" aria-hidden="true"></i>`).join('')));
+    const crit = L.tipo === 'fixo' ? 'precisão de 90% ou mais' : 'nenhuma mudança quebrada e precisão de 85% ou mais';
+    card.appendChild(el('p', 'mut', `Um LED por chegar ao fim, dois com ${crit}, três no andamento alvo (${L.alvo} bpm).`));
+  } else card.appendChild(el('h2', '', 'Bancada'));
   const g = el('div', 'grade');
-  const met = (k, v) => g.appendChild(el('div', 'met', `<small>${k}</small><b>${v}</b>`));
-  met('Andamento', '♩ ' + L.bpm);
+  const met = (k, v) => g.appendChild(el('div', 'leitura', `<small>${k}</small><b>${v}</b>`));
+  met('Andamento', L.bpm + ' bpm');
   if (prec != null) met('Precisão', Math.round(prec * 100) + '%');
-  if (R.mic) met('Combo máximo', '🔥 ' + R.comboMax);
-  if (L.tipo !== 'fixo' && R.mutCount) met('Mudanças', R.mic ? `${R.mutOk} de ${R.mutCount} de primeira` : R.mutCount);
+  if (R.mic) met('Combo máximo', R.comboMax);
+  if (L.tipo !== 'fixo' && R.mutCount) met('Mudanças de primeira', R.mic ? `${R.mutOk} de ${R.mutCount}` : R.mutCount);
   met('XP', '+' + R.xp);
   card.appendChild(g);
   if (tend != null) {
     const ms = Math.round(tend * 1000);
-    const t = Math.abs(ms) < 12 ? `Seu tempo está no centro do clique (${ms > 0 ? '+' : ''}${ms} ms). 🎯` : ms < 0 ? `Você tende a <b>adiantar</b> ${-ms} ms. Espere o clique, deixe a mão cair junto.` : `Você tende a <b>atrasar</b> ${ms} ms. Comece o movimento um pouco antes.`;
+    const t = Math.abs(ms) < 12 ? `Seu tempo está no centro do clique (${ms > 0 ? '+' : ''}${ms} ms).` : ms < 0 ? `Você tende a <b>adiantar</b> ${-ms} ms. Espere o clique e deixe a mão cair junto.` : `Você tende a <b>atrasar</b> ${ms} ms. Comece o movimento um pouco antes.`;
     card.appendChild(el('p', '', t));
   }
   if (msgBpm) card.appendChild(el('p', 'mut', msgBpm));
   const [tt, tx] = TEORIA[S.hist.length % TEORIA.length];
-  card.appendChild(el('div', 'teoria', `<h3>💡 ${tt}</h3>${tx}`));
-  const bx = el('div', 'linha');
-  const de = el('button', 'btn sec', '↻ De novo');
+  card.appendChild(el('div', 'teoria', `<h3>${tt}</h3>${tx}`));
+  const bx = el('div', 'acoes');
+  const de = el('button', 'btn sec', 'De novo');
   de.onclick = () => { if (L.modo === 'licao') abrirLicao(licPorId(L.id)); else abrirLivre(); };
   bx.appendChild(de);
   if (L.modo === 'licao') {
     const prox = proximaLicao(L.id);
-    if (prox && estrelas >= 1) { const b = el('button', 'btn pri', 'Próxima →'); b.onclick = () => abrirLicao(prox); bx.appendChild(b); }
+    if (prox && estrelas >= 1) { const b = el('button', 'btn pri', 'Próxima lição'); b.onclick = () => abrirLicao(prox); bx.appendChild(b); }
   }
-  const tr = el('button', 'btn sec', L.modo === 'livre' ? 'Livre' : 'Trilha');
+  const tr = el('button', 'btn sec', L.modo === 'livre' ? 'Bancada' : 'Pedaleira');
   tr.onclick = () => ir(L.modo === 'livre' ? 'livre' : 'trilha');
   bx.appendChild(tr);
   card.appendChild(bx);
 }
 function proximaLicao(id) { const i = TODAS.findIndex(l => l.id === id); return TODAS[i + 1] || null; }
 
-/* ---------- livre ---------- */
-function miniPad(h) { return `<div class="mini">${h.map((v, s) => `<span class="${v ? 'h' : ''}">${svgSeta(s)}</span>`).join('')}</div>`; }
+/* ---------- bancada (treino livre) ---------- */
 function rLivre() {
   const lv = S.livre;
   const pads = $('#livrePads'); pads.innerHTML = '';
   PADROES.forEach((h, i) => {
-    const b = el('button', 'pad' + (lv.pad === i ? ' on' : ''), `${miniPad(h)}<div class="mut" style="margin-top:4px">Padrão ${i + 1}</div>`);
+    const b = el('button', 'pad' + (lv.pad === i ? ' on' : ''), `${miniPad(h)}<div class="rot">Padrão ${i + 1}</div>`);
     b.onclick = () => { lv.pad = i; salvar(); rLivre(); };
     pads.appendChild(b);
   });
-  $('#livreBpm').value = lv.bpm; $('#livreBpmTxt').textContent = '♩ ' + lv.bpm;
+  $('#livreBpm').value = lv.bpm; $('#livreBpmTxt').innerHTML = visor(lv.bpm, 'bpm');
   const seg = $('#livreAviso'); seg.innerHTML = '';
-  [[null, 'Sem mudança'], [2, 'Aviso 2'], [1, 'Aviso 1'], [0.5, 'Aviso ½'], [0, 'Surpresa']].forEach(([v, t]) => {
+  [[null, 'Sem mudança'], [2, 'Aviso de 2'], [1, 'Aviso de 1'], [0.5, 'Aviso de ½'], [0, 'Surpresa']].forEach(([v, t]) => {
     const b = el('button', lv.aviso === v ? 'on' : '', t);
     b.onclick = () => { lv.aviso = v; salvar(); rLivre(); };
     seg.appendChild(b);
   });
   $('#livreAvisoNota').textContent = lv.aviso == null ? 'O padrão fica parado.' : `${AVISOS[lv.aviso]}. ${S.cfg.mic ? 'Muda depois de 4 compassos limpos.' : 'Muda a cada 4 compassos.'}`;
 }
-$('#livreBpm').oninput = e => { S.livre.bpm = +e.target.value; $('#livreBpmTxt').textContent = '♩ ' + S.livre.bpm; salvar(); };
+$('#livreBpm').oninput = e => { S.livre.bpm = +e.target.value; $('#livreBpmTxt').innerHTML = visor(S.livre.bpm, 'bpm'); salvar(); };
 $('#livreIr').onclick = () => abrirLivre();
 
 /* ---------- painel ---------- */
+// ponteiro de afinador: −60 ms (adiantado) … 0 … +60 ms (atrasado)
+function ponteiro(ms) {
+  const cx = 170, cy = 182, r = 140, ang = v => (-90 + Math.max(-60, Math.min(60, v)) * 1.25) * Math.PI / 180;
+  let marcas = '';
+  for (let v = -60; v <= 60; v += 10) {
+    const a = ang(v), r1 = v % 30 === 0 ? r - 18 : r - 10, cor = Math.abs(v) <= 10 ? '#1E9C4A' : '#5F5A4C';
+    marcas += `<line x1="${cx + Math.cos(a) * r1}" y1="${cy + Math.sin(a) * r1}" x2="${cx + Math.cos(a) * r}" y2="${cy + Math.sin(a) * r}" stroke="${cor}" stroke-width="${v % 30 === 0 ? 4 : 2}"/>`;
+  }
+  const rot = [[-60, 'adianta', r - 38], [0, 'no clique', r + 18], [60, 'atrasa', r - 38]].map(([v, t, rr]) => {
+    const a = ang(v); return `<text x="${cx + Math.cos(a) * rr}" y="${cy + Math.sin(a) * rr + 5}" text-anchor="middle" font-family="Barlow" font-weight="600" font-size="15" fill="#26241D">${t}</text>`;
+  }).join('');
+  const agulha = ms == null ? '' : (() => { const a = ang(ms); return `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(a) * (r - 6)}" y2="${cy + Math.sin(a) * (r - 6)}" stroke="#D3322A" stroke-width="4" stroke-linecap="round"/>`; })();
+  return `${marcas}${rot}${agulha}<circle cx="${cx}" cy="${cy}" r="11" fill="#26241D"/>`;
+}
+
 function rPainel() {
   const g = $('#painelMet'); g.innerHTML = '';
   const total = Object.values(S.dias).reduce((a, v) => a + v, 0);
   const estTot = Object.values(S.lic).reduce((a, r) => a + (r.est || 0), 0);
-  const met = (k, v) => g.appendChild(el('div', 'met', `<small>${k}</small><b>${v}</b>`));
+  const met = (k, v) => g.appendChild(el('div', 'leitura', `<small>${k}</small><b>${v}</b>`));
   met('Hoje', Math.round(S.dias[hoje()] || 0) + ' min');
-  met('Dias seguidos', '🔥 ' + sequencia());
+  met('Dias seguidos', sequencia());
   met('Tempo total', total >= 60 ? (total / 60).toFixed(1) + ' h' : Math.round(total) + ' min');
-  met('Estrelas', '⭐ ' + estTot + ' / ' + TODAS.length * 3);
-  met('Combo recorde', '🔥 ' + S.comboMax);
+  met('LEDs acesos', estTot + ' de ' + TODAS.length * 3);
+  met('Combo recorde', S.comboMax);
   met('XP', S.xp);
   const tends = S.hist.filter(h => h.tend != null).slice(0, 10).map(h => h.tend);
-  const t = $('#painelTend');
-  if (tends.length) {
-    const m = Math.round(tends.reduce((a, v) => a + v, 0) / tends.length);
-    t.innerHTML = `<b>Seu tempo</b><p style="margin:4px 0 0">${Math.abs(m) < 12 ? `No centro do clique (${m > 0 ? '+' : ''}${m} ms em média). 🎯` : m < 0 ? `Você costuma <b>adiantar</b> ~${-m} ms.` : `Você costuma <b>atrasar</b> ~${m} ms.`} <span class="mut">(últimas ${tends.length} sessões com microfone)</span></p>`;
-  } else t.innerHTML = '<b>Seu tempo</b><p class="mut" style="margin:4px 0 0">Aparece aqui depois de treinos com o microfone ligado.</p>';
+  const m = tends.length ? Math.round(tends.reduce((a, v) => a + v, 0) / tends.length) : null;
+  $('#ponteiro').innerHTML = ponteiro(m);
+  $('#painelTend').innerHTML = m == null ? '<span class="mut">O ponteiro anda depois de treinos com o microfone ligado.</span>'
+    : `${Math.abs(m) < 12 ? `No centro do clique: ${m > 0 ? '+' : ''}${m} ms em média.` : m < 0 ? `Você costuma <b>adiantar</b> cerca de ${-m} ms.` : `Você costuma <b>atrasar</b> cerca de ${m} ms.`} <span class="mut">Média das últimas ${tends.length} sessões com microfone.</span>`;
   $('#painelHist').innerHTML = S.hist.length ? S.hist.slice(0, 12).map(h =>
-    `<div class="op"><span>${h.d.slice(8)}/${h.d.slice(5, 7)} · ${h.nome}</span><span class="mut">♩${h.bpm} · ${h.prec != null ? h.prec + '%' : (h.honra != null ? ['😣', '😐', '😀'][h.honra] : '—')} · ${'★'.repeat(h.est)}</span></div>`).join('')
+    `<div class="op"><span>${h.d.slice(8)}/${h.d.slice(5, 7)}, ${h.nome}</span><span class="mut">${h.bpm} bpm, ${h.prec != null ? h.prec + '%' : (h.honra != null ? ['😣', '😐', '😀'][h.honra] : '—')} ${ledsEst(h.est)}</span></div>`).join('')
     : '<p class="mut">Nenhuma sessão ainda.</p>';
   const rec = TODAS.filter(l => S.lic[l.id] && S.lic[l.id].melhor);
-  $('#painelBpm').innerHTML = rec.length ? rec.map(l => `<div class="op"><span>${l.nome} <span class="mut">(${UNIDADES.find(u => u.id === l.unid).nome})</span></span><b>♩ ${S.lic[l.id].melhor}</b></div>`).join('')
+  $('#painelBpm').innerHTML = rec.length ? rec.map(l => `<div class="op"><span>${l.nome} <span class="mut">(${UNIDADES.find(u => u.id === l.unid).nome})</span></span><b>${S.lic[l.id].melhor} bpm</b></div>`).join('')
     : '<p class="mut">Ainda sem recordes.</p>';
 }
 
