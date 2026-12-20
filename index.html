@@ -115,6 +115,32 @@ header.top h1{font-size:34px;flex:1;color:var(--serig);font-weight:900}
 .setas{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
 .setas.g16{row-gap:14px}
 .setas.g6{grid-template-columns:repeat(6,1fr)}
+.setas.g9{grid-template-columns:repeat(9,1fr);gap:2px}
+.setas.g9 .ficha{width:22px;height:22px;font-size:14px}
+.mini.txt.g9{grid-template-columns:repeat(9,1fr)}
+.ficha sub{font-size:9px;line-height:1;margin-left:1px;vertical-align:baseline}
+.oculto{display:grid;place-items:center;min-height:96px;font:800 34px/1 var(--disp);color:var(--tinta-2);opacity:.55}
+.dedo.alvo b{background:#1E7A3E;font-size:20px}
+.dedo.livre b{background:transparent;color:var(--tinta-2);border:2px dashed #A39678;box-shadow:none}
+.mini.txt span.alvo{background:#1E7A3E}
+.faixa.ouca{background:#15130F;color:#8CCFE6;opacity:1}
+.acordes{flex-wrap:wrap;align-items:center}
+.acordes .acTxt{display:flex;flex-direction:column;gap:3px}
+.acordes .diag{color:var(--tinta);flex:none}
+.acordes .braco{color:var(--tinta);width:170px;height:auto;flex:none}
+.troca{margin:12px 0}
+.trocaAc{display:flex;gap:16px;color:var(--ink)}
+.trocaAc:empty{display:none}
+.trocaAc figure{margin:0;padding:6px 8px;border-radius:8px;text-align:center;opacity:.55}
+.trocaAc figure.vez{opacity:1;background:rgba(255,255,255,.25)}
+.trocaAc figcaption{font:800 18px/1 var(--disp)}
+.trocaVez{display:flex;align-items:baseline;gap:10px;margin:8px 0}
+.trocaVez small{font-size:14px;opacity:.75}
+.trocaVez b{font:800 44px/1 var(--disp)}
+.troca .escada{margin:6px 0 10px}
+.troca .btn.grande{width:100%;min-height:72px;font-size:22px}
+.trocaRes{background:#15130F;color:var(--led-a);padding:10px 14px;border-radius:8px}
+#trocaPar small{opacity:.7;font-size:12px}
 .setas.g16 .cel svg{max-width:46px}
 .cel.sub .lb{font-size:16px;opacity:.7}
 .mini.g16{row-gap:3px}
@@ -242,6 +268,9 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
 .cordas .fio:nth-child(n+4){height:3px}
 .ficha{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font:800 16px/1 var(--disp);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .d-p{background:#7A4A2A} .d-i{background:#2F5FA6} .d-m{background:#2E8A4E} .d-a{background:#7B4FA0}
+/* nas teclas da pedaleira, a cor do dedo tem de vencer o fundo transparente de .mini.txt span */
+.mini.txt span.d-p{background:#7A4A2A} .mini.txt span.d-i{background:#2F5FA6} .mini.txt span.d-m{background:#2E8A4E} .mini.txt span.d-a{background:#7B4FA0}
+.mini.txt span.f1{background:#2F5FA6} .mini.txt span.f2{background:#2E8A4E} .mini.txt span.f3{background:#C7871A} .mini.txt span.f4{background:#B8322A} .mini.txt span.alvo{background:#1E7A3E}
 /* solos: o dedo e a casa */
 .dedo{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 6px}
 .dedo b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 23px/1 var(--disp);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -313,7 +342,16 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
     </div>
     <div class="secao"><h3>Mudanças</h3><div class="chave" id="livreAviso"></div><p class="sub" id="livreAvisoNota" style="margin-top:8px"></p></div>
     <div class="secao"><h3>Harmonia</h3><div class="chave" id="livreProg"></div></div>
+    <div class="secao"><h3>Desenho do acorde</h3><div class="chave" id="livreDiag"></div></div>
     <div class="pe"><span class="ledPe" id="livreLed"></span><button class="footswitch" id="livreIr" aria-label="Começar"></button><span class="rot">Começar</span></div>
+  </div>
+  <div class="cabo"></div>
+  <div class="pedal" style="--cor:#E9A23B;--ink:#2B1A04"><span class="pes"></span>
+    <h2>Troca-troca</h2>
+    <p class="sub">Um minuto trocando entre dois acordes: uma batida em cada acorde, o mais rápido que der sem sujar. A meta é 60 trocas por minuto. O microfone conta as batidas; trocar o acorde é com você.</p>
+    <div class="secao"><h3>Par de acordes</h3><div class="chave" id="trocaPar"></div></div>
+    <div class="troca" id="trocaPainel"></div>
+    <div class="pe"><span class="ledPe" id="trocaLed"></span><button class="footswitch" id="trocaIr" aria-label="Começar um minuto"></button><span class="rot" id="trocaRot">Começar 1 minuto</span></div>
   </div>
 </main>
 
@@ -336,6 +374,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
     <div class="op"><div><b>Conferir pelo microfone</b><div class="mut">Desligado, vale o modo honra: você avalia no fim.</div></div><button class="sw" id="aj-mic" aria-label="Microfone"></button></div>
     <div class="op"><div><b>Calibração</b><div class="mut" id="aj-calTxt">Ainda não calibrado.</div></div><button class="btn sec" id="aj-cal">Calibrar</button></div>
     <div class="op"><div><b>Banda</b><div class="mut">Baixo e bateria tocando junto nas levadas e no dedilhado.</div></div><button class="sw" id="aj-banda" aria-label="Banda"></button></div>
+    <div class="op"><div><b>Desenho do acorde</b><div class="mut">Mostra onde vai cada dedo ao lado do nome do acorde (levadas, dedilhado, Bancada e Troca-troca).</div></div><button class="sw" id="aj-diag" aria-label="Desenho do acorde"></button></div>
     <div class="op" style="display:block"><b>Volume do clique</b><input type="range" id="aj-vol" min="0.1" max="1" step="0.05" aria-label="Volume do clique"></div>
     <div class="op" style="display:block"><b>Meta diária</b><div class="chave" id="aj-meta" style="--ink:#26241D;--cor:#F1E8D2"></div></div>
     <div class="op"><div><b>Liberar todas as lições</b><div class="mut">Para pular o que você já domina.</div></div><button class="sw" id="aj-lib" aria-label="Liberar"></button></div>
@@ -385,6 +424,8 @@ const S = (() => {
   s.livre = Object.assign({ pad: 'ap1', bpm: 70, aviso: 1, prog: 'c' }, s.livre || {});
   s.faixa = s.faixa || 'lev';
   if (s.cfg.banda == null) s.cfg.banda = true;
+  if (s.cfg.diagrama == null) s.cfg.diagrama = true;
+  s.troca = s.troca || {};
   if (typeof s.livre.pad === 'number') s.livre.pad = 'ap' + (s.livre.pad + 1);
   s.comboMax = s.comboMax || 0;
   return s;
@@ -437,11 +478,12 @@ const LEV = Object.fromEntries(BIBLIOTECA.map(p => [p.id, p]));
 // grade de 16 = semicolcheias, contadas 1 e & a
 const nomeCasa = (s, G = 8) => {
   if (G === 6) return `o ${s + 1}`;
+  if (G === 9) { const t = Math.floor(s / 3) + 1, k = s % 3; return k ? `o “${['', 'ki', 'da'][k]}” do ${t}` : `o ${t}`; }
   if (G !== 16) return s % 2 ? `o “e” do ${(s >> 1) + 1}` : `o ${(s >> 1) + 1}`;
   const t = (s >> 2) + 1, k = s % 4;
   return k ? `o “${['', 'e', '&', 'a'][k]}” do ${t}` : `o ${t}`;
 };
-const rotulo = (s, G) => G === 6 ? String(s + 1) : G === 16 ?(s % 4 ? ['', 'e', '&', 'a'][s % 4] : String((s >> 2) + 1)) : ROTULOS[s];
+const rotulo = (s, G) => G === 6 ? String(s + 1) : G === 9 ? (s % 3 ? ['', 'ki', 'da'][s % 3] : String(s / 3 + 1)) : G === 16 ?(s % 4 ? ['', 'e', '&', 'a'][s % 4] : String((s >> 2) + 1)) : ROTULOS[s];
 const AVISOS = { 2: 'Aviso de 2 compassos', 1: 'Aviso de 1 compasso', 0.5: 'Aviso de meio compasso', 0: 'Surpresa: sem aviso' };
 
 function licFixa(id, lev, o) { return Object.assign({ id, nome: LEV[lev].nome, tipo: 'fixo', base: LEV[lev].h, lev }, o); }
@@ -502,7 +544,42 @@ const ACORDES = {
   D:  { m: [null, null, 50, 57, 62, 66], bx: [4, 50], alt: [5, 45], f: 'D' },
   Dm: { m: [null, null, 50, 57, 62, 65], bx: [4, 50], alt: [5, 45], f: 'S' },
   F:  { m: [null, null, 53, 57, 60, 64], bx: [4, 53], alt: [5, 48], f: 'S', nome: 'F7M' },
+  // tempero: extensões que mudam a cor sem mudar quase nada a mão
+  Cadd9: { m: [null, 48, 52, 55, 62, 67], bx: [5, 48], alt: [4, 52], f: 'T' },
+  C6:    { m: [null, 48, 52, 57, 60, 64], bx: [5, 48], alt: [4, 52], f: 'T' },
+  C7M:   { m: [null, 48, 52, 55, 59, 64], bx: [5, 48], alt: [4, 52], f: 'T' },
+  Am7:   { m: [null, 45, 52, 55, 60, 64], bx: [5, 45], alt: [4, 52], f: 'T' },
+  Dsus4: { m: [null, null, 50, 57, 62, 67], bx: [4, 50], alt: [5, 45], f: 'D' },
+  Dsus2: { m: [null, null, 50, 57, 62, 64], bx: [4, 50], alt: [5, 45], f: 'D' },
 };
+/* desenho de cada acorde: casa por corda (6ª→1ª, x = não toca) e o dedo da mão esquerda */
+const FORMAS = {
+  C: ['x32010', 'x32010'], Am: ['x02210', 'x02310'], Em: ['022000', '023000'], G: ['320003', '210003'],
+  E: ['022100', '023100'], D: ['xx0232', 'xx0132'], Dm: ['xx0231', 'xx0231'], F: ['xx3210', 'xx3210'],
+  Cadd9: ['x32033', 'x21034'], C6: ['x32210', 'x42310'], C7M: ['x32000', 'x32000'], Am7: ['x02010', 'x02010'],
+  Dsus4: ['xx0233', 'xx0134'], Dsus2: ['xx0230', 'xx0130'],
+};
+function diagrama(k, w = 108) {
+  const f = FORMAS[k]; if (!f) return '';
+  const casas = f[0].split(''), dedos = f[1].split('');
+  const nums = casas.filter(c => c !== 'x' && c !== '0').map(Number);
+  const ini = nums.length && Math.max(...nums) > 4 ? Math.min(...nums) : 1;
+  const x0 = 10, dx = 11, y0 = 16, dy = 15;
+  let s = `<svg class="diag" viewBox="0 0 76 84" width="${w}" role="img" aria-label="Desenho do acorde ${nomeAc(k)}: ${f[0]}">`;
+  s += ini === 1 ? `<rect x="${x0 - 1}" y="${y0 - 3}" width="${dx * 5 + 2}" height="4" fill="currentColor"/>` : `<text x="2" y="${y0 + 11}" font-size="10" fill="currentColor">${ini}</text>`;
+  for (let k2 = 0; k2 <= 4; k2++) s += `<line x1="${x0}" x2="${x0 + dx * 5}" y1="${y0 + k2 * dy}" y2="${y0 + k2 * dy}" stroke="currentColor" stroke-width="1" opacity=".55"/>`;
+  for (let c = 0; c < 6; c++) {
+    const x = x0 + c * dx;
+    s += `<line x1="${x}" x2="${x}" y1="${y0}" y2="${y0 + 4 * dy}" stroke="currentColor" stroke-width="${1.6 - c * 0.15}"/>`;
+    if (casas[c] === 'x') s += `<text x="${x}" y="${y0 - 6}" font-size="10" text-anchor="middle" fill="currentColor">×</text>`;
+    else if (casas[c] === '0') s += `<circle cx="${x}" cy="${y0 - 9}" r="3" fill="none" stroke="currentColor" stroke-width="1.3"/>`;
+    else {
+      const y = y0 + (+casas[c] - ini + 0.5) * dy;
+      s += `<circle cx="${x}" cy="${y}" r="5.3" fill="#26241D"/><text x="${x}" y="${y + 3.6}" font-size="9" font-weight="700" text-anchor="middle" fill="#F4ECD8">${dedos[c]}</text>`;
+    }
+  }
+  return s + '</svg>';
+}
 const nomeAc = k => (ACORDES[k] && ACORDES[k].nome) || k;
 const FUNCAO = { T: 'repouso', S: 'afasta', D: 'pede volta' };
 const PROGS = {
@@ -584,6 +661,138 @@ UNIDADES.push(
   ] },
 );
 
+/* =====================================================================
+   3ª LEVA (20/12/2026): tempero, ouça e toque, pentatônica, nota-alvo, pergunta e resposta,
+   dedo âncora e as músicas de domínio público.
+   Novidades de conteúdo que o motor entende:
+   - frase: lista de compassos (o padrão anda um compasso por vez e recomeça);
+   - gerar(R, b): o compasso é montado na hora ({ pad, escuta, oculto, nome });
+     escuta = o app toca e você só ouve (o microfone não confere esse compasso);
+   - solo: 'c.f' = corda.casa; 'T' = qualquer nota do acorde (alvo); 'L' = livre, só na escala;
+   - dedilhado: 'a@7' = anelar na 1ª corda, casa 7; 'pa@7' = baixo + anelar na casa 7;
+   - melodia: compassos de notas MIDI que a flauta da banda toca por cima (levadas e dedilhado);
+   - grade de 9 = 3/4 em tercinas (ta-ki-da).
+   ===================================================================== */
+// Lá menor pentatônica na posição V (casas 5 a 8)
+const PENTA = { 6: [5, 8], 5: [5, 7], 4: [5, 7], 3: [5, 7], 2: [5, 8], 1: [5, 8] };
+const ESCALA_AM = new Set([9, 0, 2, 4, 7]);
+const midiTok = t => { const [c, f] = String(t).split('.').map(Number); return ABERTA[c] + f; };
+const NOTAS_ESCALA = Object.entries(PENTA).flatMap(([c, fs]) => fs.map(f => c + '.' + f));
+
+// Ode à Alegria (Beethoven, domínio público), em Dó, posição aberta: 1ª corda solta = Mi
+const ODE = [
+  ['1.0', 0, '1.0', 0, '1.1', 0, '1.3', 0], ['1.3', 0, '1.1', 0, '1.0', 0, '2.3', 0],
+  ['2.1', 0, '2.1', 0, '2.3', 0, '1.0', 0], ['1.0', 0, 0, '2.3', '2.3', 0, 0, 0],
+  ['1.0', 0, '1.0', 0, '1.1', 0, '1.3', 0], ['1.3', 0, '1.1', 0, '1.0', 0, '2.3', 0],
+  ['2.1', 0, '2.1', 0, '2.3', 0, '1.0', 0], ['2.3', 0, 0, '2.1', '2.1', 0, 0, 0],
+];
+const ODE_AC = ['C', 'G', 'C', 'G', 'C', 'G', 'C', 'C'];
+const ODE_MIDI = ODE.map(bar => bar.map(t => t ? midiTok(t) : 0));
+// Romance Anônimo (tradicional, domínio público): a primeira frase, melodia na 1ª corda, em Mi menor e 3/4 em tercinas
+const ROMANCE = [[7, 7, 7], [7, 5, 3], [3, 2, 0], [0, 3, 7], [12, 12, 12], [12, 10, 8]];
+const romance = camada => ROMANCE.map(([a, b, c]) => camada === 1 ? ['a@' + a, 0, 0, 'a@' + b, 0, 0, 'a@' + c, 0, 0]
+  : camada === 2 ? ['pa@' + a, 0, 0, 'a@' + b, 0, 0, 'a@' + c, 0, 0]
+  : ['pa@' + a, 'm', 'i', 'a@' + b, 'm', 'i', 'a@' + c, 'm', 'i']);
+
+// Pergunta e resposta: o app toca um motivo de 4–5 notas; você responde no compasso seguinte
+const RITMOS_MOTIVO = [[1, 0, 1, 0, 1, 0, 1, 0], [1, 0, 1, 1, 1, 0, 0, 0], [1, 1, 1, 0, 1, 0, 0, 0], [1, 0, 0, 1, 0, 0, 1, 0], [1, 0, 1, 0, 1, 1, 1, 0]];
+const MOTIVO_NOTAS = ['3.5', '3.7', '2.5', '2.8', '1.5', '1.8'];   // Dó Ré Mi Sol Lá Dó, cordas 3 a 1
+function gerarPergunta(R, b) {
+  if (mod(b, 2) === 0) {
+    let k = Math.floor(Math.random() * 3) + 2;   // começa em Mi, Sol ou Lá
+    R.motivo = rnd(RITMOS_MOTIVO).map((v, s) => {
+      if (!v) return 0;
+      if (s) k = Math.max(0, Math.min(MOTIVO_NOTAS.length - 1, k + rnd([-2, -1, -1, 1, 1, 2])));
+      return MOTIVO_NOTAS[k];
+    });
+    return { pad: R.motivo, escuta: true, nome: 'Pergunta' };
+  }
+  const deg = R.degrau === 'mix' ? 1 + mod(b >> 1, 3) : R.degrau;
+  let pad = R.motivo.slice();
+  if (deg === 2) { const u = pad.map((v, s) => v ? s : -1).filter(s => s >= 0).at(-1); pad[u] = 'T'; }
+  if (deg === 3) pad = pad.map((v, s) => s === 0 ? 'T' : 'L');
+  return { pad, escuta: false, nome: ['', 'Repita', 'Troque a última', 'Responda do seu jeito'][deg] };
+}
+// Ouça e toque: ouve, toca sem ver; ouve de novo com as setas; toca de novo sem ver; e troca de levada
+function gerarOuca(R, b) {
+  const ciclo = Math.floor(b / 4), k = mod(b, 4);
+  if (!R.ouca || R.ouca.ciclo !== ciclo) {
+    let id; do { id = rnd(R.pool); } while (R.ouca && id === R.ouca.id && R.pool.length > 1);
+    R.ouca = { ciclo, id };
+  }
+  const p = LEV[R.ouca.id];
+  return { pad: p.h, escuta: k % 2 === 0, oculto: k !== 2, nome: p.nome, revela: k === 2 };
+}
+
+UNIDADES.push(
+  { id: 'u9', faixa: 'lev', cor: '#6FB7C9', ink: '#0B2A33', nome: 'Tempero', sub: 'Cadd9, C7M, C6, Am7, Dsus: o acorde muda de cor e a mão quase não sai do lugar', licoes: [
+    licFixa('u9-1', 'balada', { nome: 'C e Cadd9', prog: ['C', 'Cadd9'], bpm0: 60, alvo: 80, metaLimpos: 4 }),
+    licFixa('u9-2', 'quatro', { nome: 'C, C7M e C6', prog: ['C', 'C7M', 'C6', 'C7M'], bpm0: 60, alvo: 80, metaLimpos: 4 }),
+    licFixa('u9-3', 'comum', { nome: 'Am, Am7, F7M e G', prog: ['Am', 'Am7', 'F', 'G'], bpm0: 60, alvo: 80, metaLimpos: 4 }),
+    licFixa('u9-4', 'balada', { nome: 'D, Dsus4 e Dsus2', prog: ['D', 'Dsus4', 'D', 'Dsus2'], bpm0: 60, alvo: 80, metaLimpos: 4 }),
+    licMut('u9-chefe', 'comum', { nome: 'Chefe: o pop temperado', prog: ['Cadd9', 'G', 'Am7', 'F'], aviso: 1, N: 3, K: 4, bpm0: 64, alvo: 84, chefe: true }),
+  ] },
+  { id: 'u10', faixa: 'lev', cor: '#C7B79A', ink: '#2A2214', nome: 'Ouça e toque', sub: 'O app toca um compasso sem mostrar as setas; você repete de ouvido', licoes: [
+    { id: 'u10-1', nome: 'Os padrões da apostila', pool: ['ap1', 'ap2', 'ap3', 'ap4', 'ap5', 'ap6'], bpm0: 60, alvo: 76 },
+    { id: 'u10-2', nome: 'Pop e folk', pool: ['quatro', 'balada', 'boom', 'comum', 'sem3'], bpm0: 60, alvo: 76 },
+    { id: 'u10-3', nome: 'Contratempo', pool: ['tresillo', 'ska', 'reggae', 'comum'], bpm0: 60, alvo: 76 },
+    { id: 'u10-chefe', nome: 'Chefe: qualquer levada', pool: BIBLIOTECA.filter(p => p.h.length === 8).map(p => p.id), bpm0: 64, alvo: 80, chefe: true, metaLimpos: 6 },
+  ].map(l => Object.assign({ tipo: 'fixo', base: LEV[l.pool[0]].h, gerar: gerarOuca, metaLimpos: 4, prog: PROGS.c, escuta: true,
+    nota: 'Compasso com “Ouça”: só escute. No seguinte, toque o que ouviu; as setas ficam escondidas. Na segunda vez o app mostra as setas enquanto toca.' }, l)) },
+  { id: 'u11', faixa: 'lev', cor: '#F2D16B', ink: '#2B2205', nome: 'Música: Ode à Alegria', sub: 'A flauta canta a melodia de Beethoven; você acompanha com a levada', licoes: [
+    licFixa('u11-1', 'quatro', { nome: 'Ode com quatro descidas', prog: ODE_AC, melodia: ODE_MIDI, bpm0: 72, alvo: 96, metaLimpos: 8 }),
+    licFixa('u11-2', 'balada', { nome: 'Ode com a balada', prog: ODE_AC, melodia: ODE_MIDI, bpm0: 72, alvo: 96, metaLimpos: 8 }),
+    licMut('u11-chefe', 'balada', { nome: 'Chefe: Ode com surpresa', prog: ODE_AC, melodia: ODE_MIDI, aviso: 1, N: 3, K: 4, bpm0: 76, alvo: 100, chefe: true }),
+  ] },
+  { id: 'd5', faixa: 'ded', cor: '#B65B4B', ink: '#F4ECD8', nome: 'Música: Romance Anônimo', sub: 'A melodia em 3 camadas: só a melodia, mais o baixo, e o arpejo inteiro (3/4 em tercinas)', licoes: [
+    { id: 'd5-1', nome: 'Camada 1: só a melodia', frase: romance(1), bpm0: 50, alvo: 70 },
+    { id: 'd5-2', nome: 'Camada 2: melodia e baixo', frase: romance(2), bpm0: 50, alvo: 70 },
+    { id: 'd5-3', nome: 'Camada 3: o arpejo inteiro', frase: romance(3), bpm0: 46, alvo: 66 },
+    { id: 'd5-chefe', nome: 'Chefe: as três camadas seguidas', tipo: 'seq', seqFrases: [romance(1), romance(2), romance(3)], seqNomes: ['só a melodia', 'melodia e baixo', 'o arpejo inteiro'], K: 2, aviso: 2, N: 4, bpm0: 46, alvo: 66, chefe: true },
+  ].map(l => Object.assign({ tipo: 'fixo', modulo: 'ded', base: (l.frase || l.seqFrases[0])[0], prog: ['Em'], metaLimpos: 6, semDiagrama: true,
+    nota: 'Cada coluna é uma nota da tercina (ta-ki-da). O número ao lado do “a” é a casa da 1ª corda; o polegar toca o Mi solto da 6ª. Toque devagar: a frase tem 6 compassos.' }, l)) },
+  { id: 's4', faixa: 'solo', cor: '#7A9E4E', ink: '#13200A', nome: 'Dedo âncora', sub: 'Um dedo fica preso na casa dele enquanto os outros se movem', licoes: [
+    { id: 's4-1', nome: 'Âncora no 1', base: [1, 2, 1, 3, 1, 4, 1, 3], prog: [3] },
+    { id: 's4-2', nome: 'Âncora no 2', base: [2, 3, 2, 4, 2, 3, 2, 4], prog: [2] },
+    { id: 's4-3', nome: 'Âncora no 1, subindo as cordas', base: [1, 2, 1, 3, 1, 4, 1, 3], prog: SOBE },
+    { id: 's4-4', nome: 'Âncora no 3', base: [3, 4, 3, 2, 3, 4, 3, 1], prog: [3] },
+    { id: 's4-chefe', nome: 'Chefe: a âncora troca de dedo', tipo: 'seq', seq: [[1, 2, 1, 3, 1, 4, 1, 3], [2, 3, 2, 4, 2, 3, 2, 4], [3, 4, 3, 2, 3, 4, 3, 1]], seqNomes: ['âncora no 1', 'âncora no 2', 'âncora no 3'], K: 2, aviso: 2, N: 2, prog: [3], chefe: true },
+  ].map(l => Object.assign({ tipo: 'fixo', modulo: 'solo', metaLimpos: 4, bpm0: 56, alvo: 80,
+    nota: 'O dedo âncora não sai da corda: quando ele toca de novo, a nota já está pronta. Os outros dedos levantam só o necessário.' }, l, { base: l.base || l.seq[0] })) },
+  { id: 's5', faixa: 'solo', cor: '#C4483E', ink: '#F4ECD8', nome: 'Pentatônica', sub: 'Lá menor na posição V: duas notas por corda, a escala dos solos de rock e blues', licoes: [
+    { id: 's5-1', nome: 'Cordas 3, 2 e 1', frase: [['3.5', '3.7', '2.5', '2.8', '1.5', '1.8', 0, 0], ['1.8', '1.5', '2.8', '2.5', '3.7', '3.5', 0, 0]] },
+    { id: 's5-2', nome: 'A caixa inteira, ida e volta', frase: [['6.5', '6.8', '5.5', '5.7', '4.5', '4.7', '3.5', '3.7'], ['2.5', '2.8', '1.5', '1.8', '1.5', '2.8', '2.5', '3.7'], ['3.5', '4.7', '4.5', '5.7', '5.5', '6.8', '6.5', 0], ['6.5', 0, 0, 0, 0, 0, 0, 0]] },
+    { id: 's5-3', nome: 'Em grupos de três (6/8)', frase: [['3.5', '3.7', '2.5', '3.7', '2.5', '2.8'], ['2.5', '2.8', '1.5', '2.8', '1.5', '1.8'], ['1.8', '1.5', '2.8', '1.5', '2.8', '2.5'], ['2.8', '2.5', '3.7', '2.5', '3.7', '3.5']], bpm0: 76, alvo: 104 },
+    { id: 's5-4', nome: 'Uma frase de blues', frase: [['1.5', 0, '1.8', 0, '1.5', '2.8', '2.5', 0], ['3.7', 0, '3.5', 0, '4.7', 0, 0, 0]] },
+    { id: 's5-chefe', nome: 'Chefe: escala, grupos e frase', tipo: 'seq', seqFrases: null, seqNomes: ['cordas 3, 2 e 1', 'a frase de blues', 'a caixa inteira'], K: 2, aviso: 2, N: 2, chefe: true },
+  ].map(l => Object.assign({ tipo: 'fixo', modulo: 'solo', prog: ['Am'], escala: true, bandaSolo: true, metaLimpos: 4, bpm0: 56, alvo: 80, pos: 5,
+    nota: 'Cada casa mostra a corda e a casa; o número grande é o dedo (um dedo por casa, dedo 1 na casa 5). O braço em cima mostra a escala: cheias são as notas do acorde.' }, l)) },
+  { id: 's6', faixa: 'solo', cor: '#3E8E7E', ink: '#F4ECD8', nome: 'Nota-alvo', sub: 'A banda troca de acorde; no 1 você cai numa nota do acorde novo', licoes: [
+    { id: 's6-1', nome: 'Cair no acorde', base: ['T', 0, 0, 0, 0, 0, 0, 0], prog: ['Am', 'Dm'] },
+    { id: 's6-2', nome: 'No 1 e no 3', base: ['T', 0, 0, 0, 'T', 0, 0, 0], prog: ['Am', 'Dm', 'Am', 'E'] },
+    { id: 's6-3', nome: 'Alvo e passeio', base: ['T', 0, 'L', 'L', 'L', 'L', 'L', 'L'], prog: ['Am', 'Dm'], livreMin: 3 },
+    { id: 's6-chefe', nome: 'Chefe: Am, Dm, E, Am', base: ['T', 0, 'L', 'L', 'T', 0, 'L', 'L'], prog: ['Am', 'Dm', 'E', 'Am'], livreMin: 3, metaLimpos: 8, bpm0: 64, alvo: 84, chefe: true },
+  ].map(l => Object.assign({ tipo: 'fixo', modulo: 'solo', escala: true, bandaSolo: true, metaLimpos: 4, bpm0: 60, alvo: 80, pos: 5,
+    nota: '◆ = qualquer nota do acorde (as bolinhas cheias do braço). ~ = livre: toque o que quiser da escala, ou nada. O microfone confere a nota.' }, l)) },
+  { id: 's7', faixa: 'solo', cor: '#D98B3A', ink: '#2B1606', nome: 'Pergunta e resposta', sub: 'O app toca uma frase; você responde no compasso seguinte', licoes: [
+    { id: 's7-1', nome: 'Degrau 1: repita', degrau: 1 },
+    { id: 's7-2', nome: 'Degrau 2: troque a última nota', degrau: 2 },
+    { id: 's7-3', nome: 'Degrau 3: responda do seu jeito', degrau: 3, livreMin: 3 },
+    { id: 's7-chefe', nome: 'Chefe: os três degraus', degrau: 'mix', livreMin: 3, metaLimpos: 6, chefe: true },
+  ].map(l => Object.assign({ tipo: 'fixo', modulo: 'solo', base: ['1.5', 0, '1.8', 0, '1.5', 0, '2.8', 0], gerar: gerarPergunta, prog: ['Am'], escala: true, bandaSolo: true, escuta: true,
+    metaLimpos: 4, bpm0: 60, alvo: 80, pos: 5,
+    nota: 'Compasso “Pergunta”: escute. No seguinte, responda. ◆ = termine numa nota do acorde; ~ = livre na escala (pelo menos 3 notas).' }, l)) },
+  { id: 's8', faixa: 'solo', cor: '#F2D16B', ink: '#2B2205', nome: 'Música: Ode à Alegria', sub: 'A melodia de Beethoven nas cordas 1 e 2, com a banda', licoes: [
+    { id: 's8-1', nome: 'Primeira frase (compassos 1 a 4)', frase: ODE.slice(0, 4), prog: ODE_AC.slice(0, 4) },
+    { id: 's8-2', nome: 'Segunda frase (compassos 5 a 8)', frase: ODE.slice(4), prog: ODE_AC.slice(4) },
+    { id: 's8-chefe', nome: 'Chefe: a melodia inteira', frase: ODE, prog: ODE_AC, metaLimpos: 8, bpm0: 72, alvo: 96, chefe: true },
+  ].map(l => Object.assign({ tipo: 'fixo', modulo: 'solo', bandaSolo: true, metaLimpos: 4, bpm0: 66, alvo: 92, pos: 1, base: l.frase[0],
+    nota: 'Posição aberta: o número grande é o dedo e a casa ao mesmo tempo (dedo 1 na casa 1, dedo 3 na casa 3); “solta” é a corda sem dedo.' }, l)) },
+);
+// o chefe da pentatônica encadeia as frases das lições anteriores
+(l => { const s5 = UNIDADES.find(u => u.id === 's5').licoes; l.seqFrases = [s5[0].frase, s5[3].frase, s5[1].frase]; l.base = l.seqFrases[0][0]; })(UNIDADES.find(u => u.id === 's5').licoes.at(-1));
+UNIDADES.forEach(u => u.licoes.forEach(l => { l.modulo = l.modulo || (u.faixa === 'lev' ? 'lev' : l.modulo); if (l.frase && !l.base) l.base = l.frase[0]; }));
+
 const FAIXAS = [['lev', 'Levadas'], ['ded', 'Dedilhado'], ['solo', 'Solos']];
 const TODAS = UNIDADES.flatMap(u => u.licoes.map(l => Object.assign(l, { unid: u.id, faixa: u.faixa })));
 const licPorId = id => TODAS.find(l => l.id === id);
@@ -616,6 +825,15 @@ const TEORIA = [
   ['Por que a aranha funciona', 'O anelar e o médio são os dedos menos independentes da mão: os tendões puxam um ao outro. Trocar a ordem dos dedos devagar ensina o cérebro a mandar só no dedo certo.', 'solo'],
   ['As 24 ordens', 'Quatro dedos podem ser ordenados de 24 jeitos (4×3×2×1). As 6 que começam com o 1 já cobrem as passagens mais difíceis entre o 3 e o 4.', 'solo'],
   ['Dedo preso', 'Ao tocar com o dedo 4, deixe os dedos 1, 2 e 3 encostados nas casas deles. Na hora de descer, a nota já está pronta, e é isso que deixa o solo ligado.', 'solo'],
+  ['Tempero', 'Trocar um dedo transforma C em Cadd9 ou C7M: a função do acorde continua a mesma (repouso), só a cor muda. O 9 soa aberto, o 7M soa suave, o 6 soa antigo.'],
+  ['Ouvir antes de ler', 'Reconhecer uma levada de ouvido é o que deixa você tirar música sem cifra. Por isso o app esconde as setas: o ouvido manda, a mão obedece.'],
+  ['Ode à Alegria', 'A melodia do último movimento da 9ª Sinfonia de Beethoven (1824) anda quase só por graus vizinhos: Mi Mi Fá Sol. Por isso é a primeira melodia de tanta gente.'],
+  ['Tercina', 'No Romance a mão toca três notas por tempo: ta-ki-da. É um compasso de 3/4 em que cada tempo vira três. O polegar marca o 1, a melodia cai no começo de cada tempo.', 'ded'],
+  ['Camadas', 'Arranjo de violão solo se monta em camadas: primeiro a melodia, depois o baixo no tempo forte, por último o preenchimento do meio. Se a mão cansar, volte uma camada.', 'ded'],
+  ['Pentatônica', 'Cinco notas (Lá Dó Ré Mi Sol) sem os semitons que soam “errados” sobre o acorde. Duas notas por corda e quase nenhuma nota proibida: é a escala do rock e do blues.', 'solo'],
+  ['Nota-alvo', 'Um solo soa certo quando as notas do acorde caem nos tempos fortes. Entre elas vale passear pela escala; no 1, caia numa nota do acorde.', 'solo'],
+  ['Pergunta e resposta', 'Uma frase pergunta, a outra responde. Repetir o motivo e mudar só o fim é o truque mais velho do blues: o ouvido reconhece e ainda se surpreende.', 'solo'],
+  ['Dedo âncora', 'Deixar um dedo preso enquanto os outros se mexem treina a mão a separar os tendões. É também o que deixa um solo ligado: a nota de baixo já está pronta.', 'solo'],
   ['Por que mudar o padrão?', 'Praticar variando parece pior na hora, mas costuma fixar melhor do que repetir sempre igual. Por isso o app troca a seta quando você está confortável.'],
 ];
 
@@ -695,29 +913,72 @@ function nota(when, midi, dest, vel = 0.5, dur = 1.1) {
   g.gain.setValueAtTime(vel, when + dur); g.gain.exponentialRampToValueAtTime(0.001, when + dur + 0.3); src.stop(when + dur + 0.35);
 }
 // notas (MIDI) de uma ficha do dedilhado sobre um acorde
+// 'a@7' = anelar na 1ª corda, casa 7 (a melodia do Romance); sem @, a corda do acorde
+const dedosFicha = tok => { const b = String(tok).split('@')[0]; return b === 'ima' ? ['i', 'm', 'a'] : b === 'pa' ? ['p', 'a'] : [b]; };
 function notasFicha(tok, acorde) {
-  const A_ = ACORDES[acorde] || ACORDES.C, out = [];
-  for (const ch of tok === 'ima' ? ['i', 'm', 'a'] : tok === 'pa' ? ['p', 'a'] : [tok]) {
+  const A_ = ACORDES[acorde] || ACORDES.C, out = [], casa = String(tok).split('@')[1];
+  for (const ch of dedosFicha(tok)) {
     if (ch === 'p') out.push(A_.bx); else if (ch === 'P') out.push(A_.alt);
-    else { const corda = { i: 3, m: 2, a: 1 }[ch]; out.push([corda, A_.m[6 - corda]]); }
+    else { const corda = { i: 3, m: 2, a: 1 }[ch]; out.push([corda, ch === 'a' && casa != null ? ABERTA[1] + +casa : A_.m[6 - corda]]); }
   }
   return out;   // [[corda, midi], ...]
 }
 function dedilhar(when, tok, acorde, dest, vel = 0.55) { for (const [, m] of notasFicha(tok, acorde)) nota(when, m, dest, vel); }
+
+/* solo: o que uma casa pede. 1–4 = dedo na corda do compasso (posição V); 'c.f' = corda.casa;
+   'T' = qualquer nota do acorde; 'L' = livre (opcional, só notas da escala) */
+function infoSolo(v, ctx, pos = 5) {
+  if (!v) return null;
+  if (v === 'T') { const a = ACORDES[ctx]; return { alvo: new Set(a ? a.m.filter(m => m != null).map(m => mod(m, 12)) : []) }; }
+  if (v === 'L') return { livre: true };
+  if (typeof v === 'number') return { corda: ctx, casa: 4 + v, dedo: v, midi: midiSolo(ctx, v) };
+  const [c, f] = v.split('.').map(Number);
+  return { corda: c, casa: f, dedo: f === 0 ? 0 : Math.max(1, Math.min(4, f - pos + 1)), midi: ABERTA[c] + f };
+}
+// uma nota do acorde dentro da posição (para a demo e o violonista sintético)
+function notaDoAcorde(ctx, pos = 5) {
+  const a = ACORDES[ctx], pcs = a ? a.m.filter(m => m != null).map(m => mod(m, 12)) : [9];
+  const op = [];
+  for (const c of [3, 2, 1]) for (let f = pos; f <= pos + 3; f++) if (pcs.includes(mod(ABERTA[c] + f, 12))) op.push(ABERTA[c] + f);
+  return rnd(op.length ? op : [57]);
+}
+const notaDaEscala = () => midiTok(rnd(NOTAS_ESCALA.filter(t => +t[0] <= 3)));
+
+/* flauta (a melodia das músicas) e acorde de fundo dos solos: tudo abaixo de ~1,2 kHz, ataque macio,
+   para o detector (2–6 kHz) não ouvir como batida */
+function flauta(t, midi, dur, dest, vel = 0.5) {
+  const c = audio(), o = c.createOscillator(), o2 = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain();
+  o.type = 'triangle'; o.frequency.value = hz(midi + 12); o2.type = 'sine'; o2.frequency.value = hz(midi + 12) * 1.003;
+  lp.type = 'lowpass'; lp.frequency.value = 1100;
+  const v = vel * S.cfg.vol;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.04); g.gain.setValueAtTime(v, t + Math.max(0.05, dur - 0.08)); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(lp); o2.connect(lp); lp.connect(g).connect(dest);
+  o.start(t); o2.start(t); o.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+}
+function fundo(t, acorde, dur, dest) {
+  const a = ACORDES[acorde]; if (!a) return;
+  const c = audio(), g = c.createGain(), lp = c.createBiquadFilter(), v = 0.07 * S.cfg.vol;
+  lp.type = 'lowpass'; lp.frequency.value = 700;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.12); g.gain.setValueAtTime(v, t + dur - 0.15); g.gain.linearRampToValueAtTime(0, t + dur);
+  lp.connect(g).connect(dest);
+  for (const m of a.m.filter(m => m != null).slice(-3)) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m - 12); o.connect(lp); o.start(t); o.stop(t + dur + 0.02); }
+}
 
 /* Banda: baixo + bumbo + caixa, tudo abaixo de ~1,2 kHz para o detector (2–6 kHz) não ouvir. */
 function banda(R, b, s, t) {
   const c = audio(), dest = R.sessClk, v = 0.55 * S.cfg.vol, P = R.pulso, tempo = s / P;
   if (s % P) return;
   const ac = ACORDES[ctxDe(R, b)];
-  const forte = R.G === 6 ? tempo === 0 : tempo % 2 === 0;
+  const forte = R.G === 6 || R.G === 9 ? tempo === 0 : tempo % 2 === 0;
+  // nos solos não há baixo (ele confundiria a leitura da nota): só o acorde de fundo, baixinho, no 1
+  if (R.modulo === 'solo' && tempo === 0) fundo(t, ctxDe(R, b), R.comp * 0.98, dest);
   if (forte) {
     // bumbo: seno que cai de 120 para 45 Hz
     const o = c.createOscillator(), g = c.createGain();
     o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-    g.gain.setValueAtTime(0.9 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9 * v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
     o.connect(g).connect(dest); o.start(t); o.stop(t + 0.3);
-    if (ac) {   // baixo: fundamental no 1, baixo alternado no 3, uma oitava abaixo
+    if (ac && R.modulo !== 'solo') {   // baixo: fundamental no 1, baixo alternado no 3, uma oitava abaixo
       const m = (tempo === 0 ? ac.bx[1] : ac.alt[1]) - 12;
       const ob = c.createOscillator(), lp = c.createBiquadFilter(), gb = c.createGain();
       ob.type = 'triangle'; ob.frequency.value = hz(m); lp.type = 'lowpass'; lp.frequency.value = 600;
@@ -730,9 +991,11 @@ function banda(R, b, s, t) {
     const n = Math.floor(c.sampleRate * 0.15), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
     for (let k = 0; k < n; k++) d[k] = Math.random() * 2 - 1;
     const src = c.createBufferSource(); src.buffer = buf;
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
-    const g = c.createGain(); g.gain.setValueAtTime(0.5 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
-    src.connect(lp).connect(g).connect(dest); src.start(t);
+    // dois passa-baixas em série (24 dB/oitava) e ataque de 6 ms: o ruído não pode chegar aos 2 kHz do detector
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 800;
+    const lp2 = c.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 800;
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5 * v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    src.connect(lp).connect(lp2).connect(g).connect(dest); src.start(t);
     const o = c.createOscillator(), go = c.createGain(); o.frequency.value = 190;
     go.gain.setValueAtTime(0.35 * v, t); go.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
     o.connect(go).connect(dest); o.start(t); o.stop(t + 0.1);
@@ -786,7 +1049,10 @@ async function montarDetector() {
   MIC.entrada = c.createGain();
   // ramo sem filtro para a altura da nota (solos)
   MIC.an = c.createAnalyser(); MIC.an.fftSize = 2048; MIC.buf = new Float32Array(2048);
-  MIC.entrada.connect(MIC.an);
+  // passa-altas em 120 Hz: tira o bumbo e o ronco; a nota do violão continua pelo período dos harmônicos
+  const hp1 = c.createBiquadFilter(); hp1.type = 'highpass'; hp1.frequency.value = 120;
+  const hp2 = c.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 120;
+  MIC.entrada.connect(hp1).connect(hp2).connect(MIC.an);
   let no = MIC.entrada;
   for (let k = 0; k < 4; k++) { const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2000; f.Q.value = 0.707; no = no.connect(f); }
   const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
@@ -841,6 +1107,54 @@ function alturaAgora() {
   const f = yin(MIC.buf, audio().sampleRate);
   return f ? 69 + 12 * Math.log2(f / 440) : null;
 }
+/* Conferir em vez de adivinhar: o som "se repete" no período da nota esperada?
+   (diferença normalizada do YIN nesse atraso). Uma nota errada por meio tom não se repete ali;
+   o acorde de fundo, baixinho, quase não atrapalha — ao contrário de estimar a altura às cegas,
+   que numa mistura Sol + Dó acha o Dó grave comum aos dois. */
+function difNorm(x, sr) {
+  let rms = 0; for (let i = 0; i < x.length; i++) rms += x[i] * x[i];
+  if (Math.sqrt(rms / x.length) < 0.004) return null;
+  const W = Math.floor(x.length / 2), tMax = Math.min(W - 2, Math.floor(sr / 70));
+  const dn = new Float32Array(tMax + 2); dn[0] = 1;
+  let soma = 0;
+  for (let t = 1; t <= tMax + 1; t++) {
+    let s = 0; for (let i = 0; i < W; i++) { const v = x[i] - x[i + t]; s += v * v; }
+    soma += s; dn[t] = s * t / (soma || 1);
+  }
+  return dn;
+}
+function ouvirNota() {
+  if (!MIC.an) return null;
+  MIC.an.getFloatTimeDomainData(MIC.buf);
+  const sr = audio().sampleRate, dn = difNorm(MIC.buf, sr);
+  const f = yin(MIC.buf, sr);
+  return { dn, midi: f ? 69 + 12 * Math.log2(f / 440) : null };
+}
+// quanto o som se repete no período da nota midi (0 = perfeito)
+function repete(dn, midi) {
+  const tau = audio().sampleRate / hz(midi);
+  if (tau + 2 >= dn.length) return 1;
+  const i = Math.floor(tau), fr = tau - i;
+  return Math.min(dn[i] * (1 - fr) + dn[i + 1] * fr, dn[i], dn[i + 1]);
+}
+// a nota (semitom inteiro) que soou: do agudo para o grave, a primeira que se repete e é um vale
+function notaOuvida(dn) {
+  if (!dn) return null;
+  for (let m = 84; m >= 39; m--) {
+    const v = repete(dn, m);
+    if (v < 0.35 && v <= repete(dn, m + 1) && v <= repete(dn, m - 1)) {
+      // caiu num "eco" (3 ou 4 períodos)? a nota de verdade fica 19 ou 24 semitons acima
+      for (const up of [24, 19]) {
+        const u = m + up, vu = repete(dn, u);
+        if (u <= 88 && vu < 0.55 && vu <= repete(dn, u + 1) && vu <= repete(dn, u - 1)) return u;
+      }
+      return m;
+    }
+  }
+  return null;
+}
+// todas as alturas possíveis de uma classe de nota no braço (para alvo e casa livre)
+const alturasDe = pcs => { const out = []; for (let m = 40; m <= 80; m++) if (pcs.has(mod(m, 12))) out.push(m); return out; };
 const limiar = v => { S.cfg.thr = v; salvar(); if (MIC.node) MIC.node.port.postMessage({ thr: v }); };
 function latPadrao() { const c = audio(); return (c.outputLatency || 0.03) + (c.baseLatency || 0.01) + 0.03; }
 
@@ -859,10 +1173,11 @@ function iniciar(cfg) {
   // cfg: { lic, modo: 'licao'|'livre'|'demo'|'calib', bpm, aviso, N, K, base, seq, tipo, metaLimpos }
   parar(true);
   const c = audio();
-  const G = cfg.base.length;               // 8 = colcheias, 16 = semicolcheias, 6 = colcheias em 6/8
-  const casa = (G === 16 ? 15 : 30) / cfg.bpm;
+  const G = cfg.base.length;               // 8 = colcheias, 16 = semicolcheias, 6 = colcheias em 6/8, 9 = 3/4 em tercinas
+  const casa = (G === 16 ? 15 : G === 9 ? 20 : 30) / cfg.bpm;
   const R = RUN = Object.assign({
-    modulo: 'lev', prog: null, on: true, G, pulso: G === 6 ? 3 : G / 4, casa, comp: casa * G, t0: c.currentTime + 0.25 + casa * G, prox: -G,
+    modulo: 'lev', prog: null, on: true, G, pulso: G === 6 || G === 9 ? 3 : G / 4, casa, comp: casa * G, t0: c.currentTime + 0.25 + casa * G, prox: -G,
+    frase: null, fraseIni: 0, escBar: new Map(), pos: 5, livreMin: 0,
     cur: cfg.base.slice(), n0: cfg.base.filter(v => v).length, padBar: new Map(), mut: null, ultMut: null, ultCasa: -1, seqI: 0,
     fila: [], ons: [], resBar: new Map(), streak: 0, limposTot: 0, mutCount: 0, mutOk: 0, mutQuebrou: 0,
     nCasas: 0, nOk: 0, devs: [], combo: 0, comboMax: 0, xp: 0, fb: Array(G).fill(''), fbBar: -9,
@@ -870,13 +1185,15 @@ function iniciar(cfg) {
     lat: S.cfg.lat != null ? S.cfg.lat : latPadrao(), erroMsg: null, erroAte: 0, sessGtr: novaSessao(A.gtrBus), sessClk: novaSessao(A.clickBus),
   }, cfg);
   if (MIC.sim) R.lat = 0.004;
+  if (!R.frase && R.seqFrases) R.frase = R.seqFrases[0];
+  if (R.frase) R.cur = R.frase[0].slice();
   if (!R.mic && R.tipo === 'fixo' && R.modo === 'licao') R.metaLimpos = 8;   // modo honra: 8 compassos
   if (R.mic) MIC.ouvinte = (t, a) => {
     if (RUN !== R) return;
     const o = { c: t - R.lat, a, usado: false };
     R.ons.push(o);
     // nos solos, ~100 ms depois do ataque (o clique já morreu) mede a altura da nota
-    if (R.modulo === 'solo') setTimeout(() => { o.midi = alturaAgora(); }, 100);
+    if (R.modulo === 'solo') setTimeout(() => { const n = ouvirNota(); if (n) { o.midi = n.midi; o.dn = n.dn; } }, 100);
   };
   if (MIC.sim) { R.simClk = audio().createGain(); R.simClk.gain.value = 0.35; R.sessClk.connect(R.simClk); R.simClk.connect(MIC.entrada); }
   R.timer = setInterval(tick, 20);
@@ -919,8 +1236,19 @@ const ctxDe = (R, b) => R.prog ? R.prog[mod(b, R.prog.length)] : null;
 // toca uma casa de qualquer módulo (demo no alto-falante, violonista sintético no detector)
 function tocarCasa(R, t, v, s, ctx, dest, vel) {
   if (R.modulo === 'ded') dedilhar(t, v, ctx, dest, vel);
-  else if (R.modulo === 'solo') nota(t, midiSolo(ctx, v), dest, vel, 0.5);
+  else if (R.modulo === 'solo') {
+    const n = infoSolo(v, ctx, R.pos); if (!n) return;
+    const m = n.midi != null ? n.midi : n.alvo ? notaDoAcorde(ctx, R.pos) : Math.random() < 0.6 ? notaDaEscala() : null;
+    if (m != null) nota(t, m, dest, vel, 0.5);
+  }
   else batida(t, s % 2 ? 'up' : 'down', dest, vel, ctx);
+}
+// melodia da flauta: dura até a próxima nota do compasso
+function tocarMelodia(R, b, s, t) {
+  const bar = R.melodia[mod(b, R.melodia.length)], m = bar[s];
+  if (!m) return;
+  let k = s + 1; while (k < R.G && !bar[k]) k++;
+  flauta(t, m, (k - s) * R.casa * 0.95, R.sessClk);
 }
 
 // agenda a casa i; devolve false se a sessão acabou
@@ -928,20 +1256,35 @@ function agendar(R, i) {
   const b = Math.floor(i / R.G), s = mod(i, R.G), t = tCasa(R, i);
   if (s === 0 && b >= 0) {
     if (R.fimBar != null && b >= R.fimBar) { setTimeout(() => terminar(R), Math.max(0, (t - audio().currentTime) * 1000)); return false; }
-    if (!R.mic && b > 0 && R.modo !== 'demo' && R.modo !== 'calib') aposCompasso(R, b - 1, true);
+    if (!R.mic && b > 0 && R.modo !== 'demo' && R.modo !== 'calib') aposCompasso(R, b - 1, R.escBar.has(b - 1) && R.escBar.get(b - 1).escuta ? null : true);
     if (R.fimBar != null && b >= R.fimBar) { setTimeout(() => terminar(R), Math.max(0, (t - audio().currentTime) * 1000)); return false; }
-    if (R.mut && R.mut.bar === b) {
-      R.cur = R.mut.g; R.ultMut = { bar: b, casas: R.mut.casas }; R.mutCount++; R.mut = null;
-    }
+    if (R.gerar) {
+      const g = R.gerar(R, b); R.cur = g.pad; R.escBar.set(b, g);
+    } else if (R.mut && R.mut.bar === b) {
+      R.cur = R.mut.g; R.ultMut = { bar: b, casas: R.mut.casas }; R.mutCount++;
+      if (R.mut.frase) { R.frase = R.mut.frase; R.fraseIni = b; }
+      R.mut = null;
+    } else if (R.frase) R.cur = R.frase[mod(b - R.fraseIni, R.frase.length)];
     R.padBar.set(b, R.cur);
   }
   if (s % R.pulso === 0) clique(t, s === 0, R.sessClk);
   if (b < 0) return true;
-  if (S.cfg.banda && R.modulo !== 'solo' && R.modo !== 'calib') banda(R, b, s, t);
-  const pad = R.padBar.get(b), ctx = ctxDe(R, b);
-  if (R.modo === 'demo' && pad[s]) tocarCasa(R, t, pad[s], s, ctx, R.sessGtr, 0.5);
+  if (S.cfg.banda && (R.modulo !== 'solo' || R.bandaSolo) && R.modo !== 'calib') banda(R, b, s, t);
+  if (R.melodia && R.modo !== 'calib') tocarMelodia(R, b, s, t);
+  const pad = R.padBar.get(b), ctx = ctxDe(R, b), esc = R.escBar.get(b);
+  // compasso de escuta: o app toca no alto-falante e o microfone não confere
+  if ((R.modo === 'demo' || (esc && esc.escuta)) && pad[s]) tocarCasa(R, t, pad[s], s, ctx, R.sessGtr, 0.5);
+  if (esc && esc.escuta) { if (R.mic) R.fila.push({ i, t, b, s, skip: true }); return true; }
   if (MIC.sim && R.mic && R.modo !== 'calib') simular(R, t, pad[s], s, ctx);
-  if (R.mic) R.fila.push({ i, t, b, s, hit: !!pad[s], exp: R.modulo === 'solo' && pad[s] ? midiSolo(ctx, pad[s]) : null });
+  if (R.mic) {
+    const sl = { i, t, b, s, hit: !!pad[s] };
+    if (R.modulo === 'solo' && pad[s]) {
+      const n = infoSolo(pad[s], ctx, R.pos);
+      if (n.livre) { sl.hit = false; sl.livre = true; }
+      else if (n.alvo) sl.alvo = n.alvo; else sl.exp = n.midi;
+    }
+    R.fila.push(sl);
+  }
   return true;
 }
 
@@ -953,7 +1296,14 @@ function simular(R, t, v, s, ctx) {
   if (erra && !(R.modulo === 'solo' && v)) toca = !toca;
   if (!toca) return;
   const j = (Math.random() * 2 - 1) * sim.jitter;
-  if (R.modulo === 'solo') nota(t + j, midiSolo(ctx, v) + (erra ? 1 : 0), MIC.entrada, 0.6, 0.5);   // erro no solo = casa errada
+  if (R.modulo === 'solo') {
+    // erro no solo = casa errada (meio tom acima); no alvo, uma nota fora do acorde
+    const n = v ? infoSolo(v, ctx, R.pos) : { midi: notaDaEscala() };
+    let m = n.midi != null ? n.midi : n.alvo ? notaDoAcorde(ctx, R.pos) : (Math.random() < 0.7 ? notaDaEscala() : null);
+    if (m == null) return;
+    if (erra) m += 1;
+    nota(t + j, m, MIC.entrada, 0.6, 0.5);
+  }
   else tocarCasa(R, t + j, v || (R.modulo === 'ded' ? 'i' : 1), s, ctx, MIC.entrada, 0.6);
 }
 
@@ -967,20 +1317,37 @@ const nomeMidi = m => NOTAS[mod(Math.round(m), 12)];
 
 function avaliarCasa(R, sl) {
   if (R.fimBar != null && sl.b >= R.fimBar) return;
+  if (sl.skip) { if (sl.s === R.G - 1) aposCompasso(R, sl.b, null); return; }
   const h = R.casa / 2, W = Math.min(0.09, R.casa * 0.3);
   const cel = R.ons.filter(o => o.c >= sl.t - h && o.c < sl.t + h);
+  const rb = R.resBar.get(sl.b) || { n: 0, ok: 0, toques: 0, livre: false }; R.resBar.set(sl.b, rb);
   let ok, nota = '';
-  if (sl.hit) {
+  if (sl.livre) {
+    // casa livre: tocar é opcional; se tocou, tem de ser nota da escala
+    rb.livre = true;
+    if (cel.length) {
+      rb.toques++;
+      const m = notaOuvida(cel[0].dn);
+      ok = !(m != null && !ESCALA_AM.has(mod(m, 12)));
+      nota = ok ? 'p' : 'x';
+      if (!ok) erroAviso(R, `Fora da escala em ${nomeCasa(sl.s, R.G)}: ${nomeMidi(m)}`);
+    } else ok = null;
+  } else if (sl.hit) {
     const dentro = cel.filter(o => Math.abs(o.c - sl.t) <= W).sort((a, b) => Math.abs(a.c - sl.t) - Math.abs(b.c - sl.t));
     if (dentro.length) {
       const o = dentro[0], dev = o.c - sl.t; R.devs.push(dev); ok = true;
       nota = Math.abs(dev) <= 0.035 ? 'p' : 'b';
-      // solo: a altura tem de bater com a casa (70 centésimos de folga, para violão um pouco desafinado;
-      // a casa vizinha fica a 100); sem leitura, vale o tempo
-      if (sl.exp != null && o.midi != null && Math.abs(o.midi - sl.exp) > 0.7) {
+      // solo: a nota ouvida (semitom inteiro, qualquer oitava) tem de ser a da casa; sem leitura, vale o tempo
+      const m = (sl.exp != null || sl.alvo) ? notaOuvida(o.dn) : null;
+      if (sl.exp != null && m != null && mod(m - sl.exp, 12) !== 0) {
         ok = false; nota = 'x';
-        erroAviso(R, `Nota errada em ${nomeCasa(sl.s, R.G)}: era ${nomeMidi(sl.exp)}, soou ${nomeMidi(o.midi)}`);
+        erroAviso(R, `Nota errada em ${nomeCasa(sl.s, R.G)}: era ${nomeMidi(sl.exp)}, soou ${nomeMidi(m)}`);
       }
+      if (sl.alvo && m != null && !sl.alvo.has(mod(m, 12))) {
+        ok = false; nota = 'x';
+        erroAviso(R, `${nomeMidi(m)} não é nota de ${nomeAc(ctxDe(R, sl.b))}`);
+      }
+      if (sl.alvo || sl.exp != null) rb.toques++;
     } else { ok = false; nota = 'x'; erroAviso(R, cel.length ? `Fora do tempo em ${nomeCasa(sl.s, R.G)}` : `Faltou ${nomeCasa(sl.s, R.G)}`); }
   } else {
     ok = !cel.length; nota = ok ? '' : 'x';
@@ -988,32 +1355,41 @@ function avaliarCasa(R, sl) {
   }
   if (sl.b !== R.fbBar) { R.fb = Array(R.G).fill(''); R.fbBar = sl.b; }
   R.fb[sl.s] = nota;
-  R.nCasas++;
-  if (ok) {
-    R.nOk++; R.combo++; R.xp += nota === 'p' ? 2 : 1;
-    if (R.combo > R.comboMax) R.comboMax = R.combo;
-    if (R.combo % 8 === 0) pulsoCombo();
-  } else R.combo = 0;
-  const rb = R.resBar.get(sl.b) || { n: 0, ok: 0 }; rb.n++; if (ok) rb.ok++; R.resBar.set(sl.b, rb);
-  if (sl.s === R.G - 1) aposCompasso(R, sl.b, rb.ok === rb.n);
+  if (ok !== null) {   // casa livre em silêncio não conta
+    R.nCasas++;
+    if (ok) {
+      R.nOk++; R.combo++; R.xp += nota === 'p' ? 2 : 1;
+      if (R.combo > R.comboMax) R.comboMax = R.combo;
+      if (R.combo % 8 === 0) pulsoCombo();
+    } else R.combo = 0;
+    rb.n++; if (ok) rb.ok++;
+  }
+  if (sl.s === R.G - 1) {
+    let limpo = rb.ok === rb.n;
+    if (rb.livre && R.livreMin && rb.toques < R.livreMin) { limpo = false; erroAviso(R, `Responda com pelo menos ${R.livreMin} notas`); }
+    aposCompasso(R, sl.b, limpo);
+  }
 }
 
 function erroAviso(R, msg) { R.erroMsg = msg; R.erroAte = performance.now() + 1400; }
 
 function aposCompasso(R, b, limpo) {
-  if (R.ultMut && R.ultMut.bar === b) {
-    R.streak = 0;
-    if (limpo) { R.mutOk++; R.xp += 10; } else R.mutQuebrou++;
+  if (limpo !== null) {   // null = compasso de escuta: não conta nem quebra a sequência
+    if (R.ultMut && R.ultMut.bar === b) {
+      R.streak = 0;
+      if (limpo) { R.mutOk++; R.xp += 10; } else R.mutQuebrou++;
+    }
+    R.streak = limpo ? R.streak + 1 : 0;
+    if (limpo) R.limposTot++;
   }
-  R.streak = limpo ? R.streak + 1 : 0;
-  if (limpo) R.limposTot++;
   if (R.fimBar != null) return;
-  const maxBars = R.tipo === 'fixo' ? 16 : 8 + R.K * 10;
+  const fl = R.frase ? R.frase.length : 1;
+  const maxBars = (R.tipo === 'fixo' ? Math.max(16, R.metaLimpos * 2, fl * 3) : 8 + R.K * 10 * fl) * (R.escuta ? 2 : 1);
   if (R.modo === 'livre') {
     // sem fim; só mutações
   } else if (R.tipo === 'fixo') {
     if (R.limposTot >= R.metaLimpos) return fim(R, b + 1, 'meta');
-  } else if (R.mutCount >= R.K && !R.mut && R.ultMut && b > R.ultMut.bar && R.streak >= 2) {
+  } else if (R.mutCount >= R.K && !R.mut && R.ultMut && b > R.ultMut.bar && R.streak >= Math.max(2, fl)) {
     return fim(R, b + 1, 'meta');
   }
   if (R.modo !== 'livre' && b + 1 >= maxBars) return fim(R, b + 1, 'tempo');
@@ -1024,11 +1400,16 @@ function fim(R, bar, motivo) { if (R.fimBar == null) { R.fimBar = bar; R.fimMoti
 
 function planejarMut(R, b) {
   const lead = R.aviso;
-  const bar = b + 2 + (lead >= 2 ? 1 : 0);
-  let g, casas, txt = null;
+  let bar = b + 2 + (lead >= 2 ? 1 : 0);
+  // numa frase de vários compassos, a troca espera a frase recomeçar
+  if (R.frase && R.frase.length > 1) { const fl = R.frase.length; bar = R.fraseIni + Math.ceil((bar - R.fraseIni) / fl) * fl; }
+  let g, casas, txt = null, frase = null;
   if (R.tipo === 'seq') {
-    R.seqI++; g = R.seq[R.seqI].slice();
-    casas = g.map((v, s) => v !== R.cur[s] ? s : -1).filter(s => s >= 0);
+    R.seqI++;
+    if (R.seqFrases) { frase = R.seqFrases[R.seqI]; g = frase[0].slice(); }
+    else g = R.seq[R.seqI].slice();
+    const atual = R.frase ? R.frase[0] : R.cur;
+    casas = g.map((v, s) => v !== atual[s] ? s : -1).filter(s => s >= 0);
     txt = R.seqNomes ? R.seqNomes[R.seqI] : null;
   } else if (R.modulo === 'ded') {
     // dois dedos (i, m, a) trocam de corda; sem dedos para trocar, o baixo alterna de corda
@@ -1068,7 +1449,7 @@ function planejarMut(R, b) {
     g = R.cur.slice(); g[s] ^= 1; casas = [s];
   }
   const ini = R.t0 + bar * R.comp;
-  R.mut = { bar, g, casas, txt, aviso: ini - lead * R.comp, ini };
+  R.mut = { bar, g, casas, txt, frase, aviso: ini - lead * R.comp, ini };
 }
 
 function terminar(R) {
@@ -1085,40 +1466,62 @@ const SETA_CIMA = 'M20 4 L35 28 L26 28 L26 68 L14 68 L14 28 L5 28 Z';
 const svgSeta = s => `<svg viewBox="0 0 40 72" aria-hidden="true"><path d="${s % 2 ? SETA_CIMA : SETA_BAIXO}"/></svg>`;
 let CELS = [], MODULO = 'lev';
 // corpo de uma casa: seta (levadas), as 6 cordas com a ficha do dedo (dedilhado) ou o dedo e a casa (solos)
-function corpoCasa(v, s, ctx) {
+let POS = 5;
+function corpoCasa(v, s, ctx, oculto) {
+  if (oculto) return '<div class="oculto">?</div>';
   if (MODULO === 'ded') {
-    const marcas = {};
-    if (v) for (const [corda] of notasFicha(v, ctx)) marcas[corda] = true;
-    const toks = v ? (v === 'ima' ? ['i', 'm', 'a'] : v === 'pa' ? ['p', 'a'] : [v]) : [];
+    const toks = v ? dedosFicha(v) : [], casa = v ? String(v).split('@')[1] : null;
     const porCorda = {}; if (v) notasFicha(v, ctx).forEach(([corda], k) => { porCorda[corda] = toks[k]; });
     let h = '<div class="cordas">';
     for (let corda = 1; corda <= 6; corda++) {
       const t = porCorda[corda];
-      h += `<i class="fio">${t ? `<b class="ficha d-${DEDOS_COR[t]}">${t.toLowerCase()}</b>` : ''}</i>`;
+      h += `<i class="fio">${t ? `<b class="ficha d-${DEDOS_COR[t]}">${t.toLowerCase()}${t === 'a' && casa != null ? `<sub>${casa}</sub>` : ''}</b>` : ''}</i>`;
     }
     return h + '</div>';
   }
   if (MODULO === 'solo') {
-    return v ? `<div class="dedo f${v}"><b>${v}</b><small>casa ${4 + v}</small></div>` : '<div class="dedo vazio"></div>';
+    if (!v) return '<div class="dedo vazio"></div>';
+    if (v === 'T') return '<div class="dedo alvo"><b>◆</b><small>nota do acorde</small></div>';
+    if (v === 'L') return '<div class="dedo livre"><b>~</b><small>livre</small></div>';
+    const n = infoSolo(v, ctx, POS);
+    const onde = typeof v === 'number' ? `casa ${n.casa}` : `${n.corda}ª c${n.casa}`;
+    return `<div class="dedo f${n.dedo}"><b>${n.dedo || 'o'}</b><small>${n.dedo ? onde : `${n.corda}ª solta`}</small></div>`;
   }
   return svgSeta(s);
+}
+/* braço na posição V (casas 5–8): a escala vazada, as notas do acorde cheias na cor da função */
+function braco(acorde) {
+  const a = ACORDES[acorde], pcs = a ? a.m.filter(m => m != null).map(m => mod(m, 12)) : [];
+  const cor = a ? { T: '#1E9C4A', S: '#C99A12', D: '#D3322A' }[a.f] : '#26241D';
+  const x0 = 22, dx = 40, y0 = 8, dy = 11;
+  let s = `<svg class="braco" viewBox="0 0 190 76" role="img" aria-label="Braço, casas 5 a 8: notas de ${nomeAc(acorde)} em destaque">`;
+  for (let c = 1; c <= 6; c++) s += `<line x1="${x0 - 14}" x2="${x0 + dx * 4}" y1="${y0 + (c - 1) * dy}" y2="${y0 + (c - 1) * dy}" stroke="currentColor" stroke-width="${0.6 + c * 0.2}" opacity=".7"/>`;
+  for (let k = 0; k <= 4; k++) s += `<line x1="${x0 + k * dx}" x2="${x0 + k * dx}" y1="${y0}" y2="${y0 + 5 * dy}" stroke="currentColor" stroke-width="1.4" opacity=".55"/>`;
+  for (let k = 0; k < 4; k++) s += `<text x="${x0 + (k + 0.5) * dx}" y="${y0 + 5 * dy + 13}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">${5 + k}</text>`;
+  s += `<text x="0" y="${y0 + 3}" font-size="8" fill="currentColor" opacity=".7">1ª</text><text x="0" y="${y0 + 5 * dy + 3}" font-size="8" fill="currentColor" opacity=".7">6ª</text>`;
+  for (let c = 1; c <= 6; c++) for (let f = 5; f <= 8; f++) {
+    const pc = mod(ABERTA[c] + f, 12), x = x0 + (f - 5 + 0.5) * dx, y = y0 + (c - 1) * dy;
+    if (pcs.includes(pc)) s += `<circle cx="${x}" cy="${y}" r="4.6" fill="${cor}"/>`;
+    else if (ESCALA_AM.has(pc)) s += `<circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>`;
+  }
+  return s + '</svg>';
 }
 // na grade de 16 as setas quebram em duas fileiras de 8 (tempos 1–2 em cima, 3–4 embaixo)
 function montarSetas(G = 8, modulo = 'lev') {
   MODULO = modulo;
   const box = $('#setas'); box.innerHTML = ''; CELS = [];
-  box.className = 'setas m-' + modulo + (G === 16 ? ' g16' : '') + (G === 6 ? ' g6' : '');
+  box.className = 'setas m-' + modulo + (G === 16 ? ' g16' : '') + (G === 6 ? ' g6' : '') + (G === 9 ? ' g9' : '');
   for (let s = 0; s < G; s++) {
-    const c = el('div', 'cel' + ((G === 16 && s % 4) || (G === 6 && s % 3) ? ' sub' : ''), `<span class="led"></span><div class="corpo"></div><span class="lb">${rotulo(s, G)}</span><span class="fb"></span>`);
+    const c = el('div', 'cel' + ((G === 16 && s % 4) || ((G === 6 || G === 9) && s % 3) ? ' sub' : ''), `<span class="led"></span><div class="corpo"></div><span class="lb">${rotulo(s, G)}</span><span class="fb"></span>`);
     c._k = null;
     box.appendChild(c); CELS.push(c);
   }
 }
 function pintar(pad, extra = {}) {
   for (let s = 0; s < CELS.length; s++) {
-    const c = CELS[s], k = pad[s] + '|' + (MODULO === 'lev' ? '' : extra.ctx);
-    if (c._k !== k) { c._k = k; c.querySelector('.corpo').innerHTML = corpoCasa(pad[s], s, extra.ctx); }
-    c.classList.toggle('hit', !!pad[s]);
+    const c = CELS[s], k = pad[s] + '|' + (MODULO === 'lev' ? '' : extra.ctx) + (extra.oculto ? '|?' : '');
+    if (c._k !== k) { c._k = k; c.querySelector('.corpo').innerHTML = corpoCasa(pad[s], s, extra.ctx, extra.oculto); }
+    c.classList.toggle('hit', !!pad[s] && !extra.oculto);
     c.classList.toggle('ativo', extra.ativo === s);
     c.classList.toggle('aviso', !!(extra.aviso && extra.aviso.includes(s)));
     c.classList.toggle('mudou', !!(extra.mudou && extra.mudou.includes(s)));
@@ -1131,13 +1534,16 @@ function cabecalho(L, b) {
   const prog = L.prog, box = $('#exAcorde');
   if (!prog) { box.innerHTML = ''; ultimoCab = ''; return; }
   const agora = prog[mod(b, prog.length)], depois = prog[mod(b + 1, prog.length)];
-  const chave = L.modulo + agora + depois + prog.length;
+  const diag = S.cfg.diagrama && L.modulo !== 'solo' && !L.semDiagrama;
+  const chave = L.modulo + agora + depois + prog.length + diag;
   if (chave === ultimoCab) return; ultimoCab = chave;
-  if (L.modulo === 'solo') {
-    box.innerHTML = `<span class="ac">${agora}ª corda</span><span class="fn">casas 5 a 8</span>${prog.length > 1 ? `<span class="prox">depois: ${depois}ª</span>` : ''}`;
+  if (L.modulo === 'solo' && !ACORDES[agora]) {
+    box.innerHTML = `<div class="acTxt"><span class="ac">${agora}ª corda</span><span class="fn">casas 5 a 8</span></div>${prog.length > 1 ? `<span class="prox">depois: ${depois}ª</span>` : ''}`;
   } else {
     const f = ACORDES[agora].f;
-    box.innerHTML = `<span class="ac f-${f}">${nomeAc(agora)}</span><span class="fn">${FUNCAO[f]}</span>${prog.length > 1 ? `<span class="prox">depois: ${nomeAc(depois)}</span>` : ''}`;
+    box.innerHTML = `${diag ? diagrama(agora) : ''}<div class="acTxt"><span class="ac f-${f}">${nomeAc(agora)}</span><span class="fn">${FUNCAO[f]}${diag ? ' · ' + FORMAS[agora][0] : ''}</span></div>`
+      + (L.escala ? braco(agora) : '')
+      + (prog.length > 1 ? `<span class="prox">depois: ${nomeAc(depois)}</span>` : '');
   }
 }
 const visor = (v, rot) => `${v}<small>${rot}</small>`;
@@ -1155,7 +1561,7 @@ function desenhar() {
   const cont = $('#contagem');
   if (vt < R.t0) {
     if (i >= -R.G) { cont.classList.add('on'); cont.textContent = Math.floor(s / R.pulso) + 1; }
-    pintar(R.cur, { ctx: ctxDe(R, 0) });
+    pintar(R.cur, { ctx: ctxDe(R, 0), oculto: !!R.gerar && R.modulo === 'lev' });
     cabecalho(R, 0);
     return;
   }
@@ -1177,7 +1583,13 @@ function desenhar() {
   } else if (R.ultMut && R.ultMut.bar === b) {
     extra.mudou = R.ultMut.casas;
   }
+  const esc = R.escBar.get(b);
+  if (esc && esc.oculto) extra.oculto = true;
   if (!txt && R.erroMsg && performance.now() < R.erroAte) { txt = R.erroMsg; cls = 'erro'; }
+  if (!txt && esc) {
+    if (esc.escuta) { txt = R.modulo === 'solo' ? 'Pergunta: só escute' : esc.revela ? `Ouça de novo, agora com as setas: ${esc.nome}` : 'Ouça: não toque'; cls = 'ouca'; }
+    else txt = R.modulo === 'solo' ? `Sua vez: ${esc.nome.toLowerCase()}` : 'Sua vez: toque o que ouviu';
+  }
   const av = $('#avisoTxt');
   av.className = 'faixa ' + cls; av.textContent = txt || (R.mic ? 'Ouvindo…' : 'Tocando');
   pintar(mostra, extra);
@@ -1198,7 +1610,7 @@ function progresso(R, b) {
     txt = R.mic ? `Compasso ${b + 1}, ${R.mutCount} mudanças, precisão de ${R.nCasas ? Math.round(100 * R.nOk / R.nCasas) : 0}%, combo máximo ${R.comboMax}` : `Compasso ${b + 1}, ${R.mutCount} mudanças`;
     p = (mod(b, 12) + 1) / 12;
   } else if (R.tipo === 'fixo') {
-    if (R.mic) { p = R.limposTot / R.metaLimpos; txt = `Compassos limpos: ${R.limposTot} de ${R.metaLimpos}`; }
+    if (R.mic) { p = R.limposTot / R.metaLimpos; txt = `${R.escuta ? 'Respostas limpas' : 'Compassos limpos'}: ${R.limposTot} de ${R.metaLimpos}`; }
     else { p = (b + 1) / 8; txt = `Compasso ${b + 1} de 8`; }
   } else {
     p = R.mutCount / R.K;
@@ -1215,6 +1627,7 @@ function progresso(R, b) {
 let VISTA = 'trilha';
 function ir(v) {
   if (RUN && v !== 'ex' && v !== 'calib') parar(true);
+  try { if (TROCA && v !== 'livre') pararTroca(); } catch (e) {}
   VISTA = v;
   document.querySelectorAll('main').forEach(m => m.classList.toggle('on', m.id === 'v-' + v));
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -1250,25 +1663,44 @@ function knob(aviso, ink) {
 }
 
 function miniPad(h, modulo = 'lev') {
-  if (modulo === 'ded') return `<div class="mini txt">${h.map(v => `<span class="${v ? 'd-' + DEDOS_COR[v[0]] : ''}">${v ? v.toLowerCase() : ''}</span>`).join('')}</div>`;
-  if (modulo === 'solo') return `<div class="mini txt">${h.map(v => `<span class="${v ? 'f' + v : ''}">${v || ''}</span>`).join('')}</div>`;
+  if (modulo === 'ded') return `<div class="mini txt${h.length > 8 ? ' g9' : ''}">${h.map(v => `<span class="${v ? 'd-' + DEDOS_COR[v[0]] : ''}">${v ? String(v).replace('@', '').toLowerCase() : ''}</span>`).join('')}</div>`;
+  if (modulo === 'solo') return `<div class="mini txt">${h.map(v => {
+    if (!v) return '<span></span>';
+    if (v === 'T') return '<span class="alvo">◆</span>';
+    if (v === 'L') return '<span>~</span>';
+    const d = typeof v === 'number' ? v : infoSolo(v, null, v.endsWith('.0') || +v.split('.')[1] < 4 ? 1 : 5).dedo;
+    return `<span class="${d ? 'f' + d : ''}">${d || 'o'}</span>`;
+  }).join('')}</div>`;
   return `<div class="mini${h.length === 16 ? ' g16' : ''}">${h.map((v, s) => `<span class="${v ? 'h' : ''}">${svgSeta(s)}</span>`).join('')}</div>`;
 }
 const ledsEst = e => `<span class="leds">${[0, 1, 2].map(k => `<i class="${k < e ? 'on' : ''}"></i>`).join('')}</span>`;
 
 /* ---------- treino do dia: uma lição de cada faixa ----------
-   Em cada faixa, a primeira lição liberada que ainda não tem 2 LEDs; se todas têm, a de menos LEDs. */
-let TREINO = null;   // { ids: [...], k: índice atual }
+   Revisão espaçada (caixas de Leitner, como no Ouvido de Bolso): cada lição feita entra numa caixa;
+   2 LEDs ou mais sobe uma caixa, menos que isso volta para a 1. A caixa diz em quantos dias ela volta.
+   Em cada faixa o treino puxa primeiro a revisão vencida da caixa mais baixa; sem revisão,
+   a primeira lição liberada que ainda não tem 2 LEDs. */
+const CAIXA_DIAS = [1, 2, 4, 8, 16];
+const somaDias = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+function leitner(id, estrelas) {
+  const r = S.lic[id] = S.lic[id] || {};
+  r.caixa = estrelas >= 2 ? Math.min(5, (r.caixa || 0) + 1) : 1;
+  r.prox = somaDias(hoje(), CAIXA_DIAS[r.caixa - 1]);
+}
+const vencida = id => { const r = S.lic[id]; return r && r.prox && r.prox <= hoje(); };
+let TREINO = null;   // { ids: [...], k: índice atual, rev: Set dos ids que são revisão }
 function montarTreino() {
-  const ids = [];
+  const ids = [], rev = new Set();
   for (const [fx] of FAIXAS) {
     const cand = [];
     UNIDADES.forEach((u, ui) => { if (u.faixa === fx) u.licoes.forEach((l, li) => { if (licLiberada(ui, li)) cand.push(l); }); });
     if (!cand.length) continue;
-    const l = cand.find(l => est(l.id) < 2) || cand.slice().sort((a, b) => est(a.id) - est(b.id))[0];
+    const venc = cand.filter(l => vencida(l.id)).sort((a, b) => S.lic[a.id].caixa - S.lic[b.id].caixa || (S.lic[a.id].prox < S.lic[b.id].prox ? -1 : 1));
+    const l = venc[0] || cand.find(l => est(l.id) < 2) || cand.slice().sort((a, b) => est(a.id) - est(b.id))[0];
+    if (venc[0]) rev.add(l.id);
     ids.push(l.id);
   }
-  return ids;
+  return Object.assign(ids, { rev });
 }
 function iniciarTreino() {
   TREINO = { ids: montarTreino(), k: 0 };
@@ -1286,7 +1718,7 @@ function rTrilha() {
   const ids = montarTreino();
   const bt = el('button', 'btn pri grande', 'Treino do dia');
   bt.onclick = iniciarTreino;
-  td.append(bt, el('p', '', ids.map(id => licPorId(id).nome).join(', ')));
+  td.append(bt, el('p', '', ids.map(id => licPorId(id).nome + (ids.rev.has(id) ? ' (revisão)' : '')).join(', ')));
   // seletor de faixas
   const fx = $('#faixas'); fx.innerHTML = '';
   FAIXAS.forEach(([id, nome]) => {
@@ -1348,9 +1780,13 @@ function abrirLivre() {
 const COISA = { lev: ['seta', 'levadas'], ded: ['troca de dedos', 'padrões'], solo: ['troca de ordem', 'ordens'] };
 function metaTexto(L) {
   if (L.modo === 'livre') return L.tipo === 'fixo' ? 'Padrão parado, sem mudanças. Toque até cansar.' : `Uma seta muda a cada 4 compassos limpos. ${AVISOS[L.aviso]}.`;
-  if (L.tipo === 'fixo') return S.cfg.mic ? `Toque ${L.metaLimpos} compassos limpos.` : 'Toque 8 compassos.';
+  if (L.gerar) return S.cfg.mic ? `Um compasso o app toca, o seguinte é seu. Faça ${L.metaLimpos} respostas limpas.` : 'Um compasso o app toca, o seguinte é seu. 8 compassos.';
+  if (L.tipo === 'fixo') {
+    const fr = L.frase && L.frase.length > 1 ? ` A frase tem ${L.frase.length} compassos e recomeça.` : '';
+    return (S.cfg.mic ? `Toque ${L.metaLimpos} compassos limpos.` : 'Toque 8 compassos.') + fr;
+  }
   const [coisa, plural] = COISA[L.modulo || 'lev'];
-  if (L.tipo === 'seq') return `Passe pelos ${L.seq.length} ${plural}, um depois do outro: ${L.seqNomes.join(', ')}. ${AVISOS[L.aviso]}.`;
+  if (L.tipo === 'seq') return `Passe por ${L.seqNomes.length} etapas, uma depois da outra: ${L.seqNomes.join(', ')}. ${AVISOS[L.aviso]}.`;
   return `Aguente ${L.K} mudanças (${coisa}). ${AVISOS[L.aviso]}.${L.modulo === 'lev' ? ' O 1 nunca muda.' : ''}`;
 }
 const NOTA_EX = {
@@ -1375,7 +1811,8 @@ function telaPronto() {
   ir('ex');
   const k = corDe(L), ped = $('#exPedal');
   ped.style.setProperty('--cor', k.cor); ped.style.setProperty('--ink', k.ink);
-  montarSetas(L.base.length, L.modulo || 'lev'); pintar(L.base, { ctx: L.prog && L.prog[0] });
+  POS = L.pos || 5;
+  montarSetas(L.base.length, L.modulo || 'lev'); pintar(L.base, { ctx: L.prog && L.prog[0], oculto: !!L.gerar && L.modulo === 'lev' });
   ultimoCab = ''; cabecalho(L, 0);
   $('#exNome').textContent = (TREINO ? `Treino ${TREINO.k + 1}/${TREINO.ids.length}: ` : '') + L.nome;
   $('#exBpm').innerHTML = visor(L.bpm, 'bpm');
@@ -1388,9 +1825,16 @@ function telaPronto() {
   const box = $('#exBotoes'); box.innerHTML = '';
   const ouvir = el('button', 'btnTexto', '▶ Ouvir antes');
   ouvir.onclick = () => demo(L);
-  box.append(ouvir, pedalPe('Começar', false, () => comecar(L)));
+  box.append(ouvir);
+  if (L.prog && L.modulo !== 'solo' && !L.semDiagrama) {
+    const dg = el('button', 'btnTexto', S.cfg.diagrama ? '▦ Esconder desenho do acorde' : '▦ Mostrar desenho do acorde');
+    dg.setAttribute('aria-pressed', !!S.cfg.diagrama);
+    dg.onclick = () => { S.cfg.diagrama = !S.cfg.diagrama; salvar(); telaPronto(); };
+    box.append(dg);
+  }
+  box.append(pedalPe('Começar', false, () => comecar(L)));
   $('#exNota').textContent = S.cfg.mic
-    ? (S.cfg.lat == null ? 'Antes do primeiro treino o app calibra o microfone (15 s).' : NOTA_EX[L.modulo || 'lev'])
+    ? (S.cfg.lat == null ? 'Antes do primeiro treino o app calibra o microfone (15 s).' : L.nota || NOTA_EX[L.modulo || 'lev'])
     : 'Modo honra: no fim você diz como foi. Ligue o microfone nos ajustes para o app conferir.';
 }
 
@@ -1405,10 +1849,10 @@ function botaoParar(rotulo = 'Parar') {
 
 function demo(L) {
   botaoParar();
-  $('#avisoTxt').textContent = 'Ouça: 2 compassos do padrão, sem mudanças.';
-  iniciar({ modo: 'demo', modulo: L.modulo || 'lev', prog: L.prog, bpm: L.bpm, base: L.base, tipo: 'fixo', metaLimpos: Infinity,
-    aoFim: () => telaPronto() });
-  RUN.fimBar = 2;
+  const n = L.gerar ? 4 : L.frase ? Math.min(4, L.frase.length) : L.seqFrases ? Math.min(4, L.seqFrases[0].length) : 2;
+  $('#avisoTxt').textContent = `Ouça: ${n} compassos, sem mudanças.`;
+  iniciar(Object.assign({}, L, { modo: 'demo', modulo: L.modulo || 'lev', tipo: 'fixo', metaLimpos: Infinity, aoFim: () => telaPronto() }));
+  RUN.fimBar = n;
 }
 
 async function comecar(L) {
@@ -1418,7 +1862,7 @@ async function comecar(L) {
     if (S.cfg.lat == null && !MIC.sim) { abrirCalib(() => telaPronto()); return; }
   }
   botaoParar();
-  $('#exNota').textContent = NOTA_EX[L.modulo || 'lev'];
+  $('#exNota').textContent = L.nota || NOTA_EX[L.modulo || 'lev'];
   iniciar(Object.assign({}, L, { aoFim: R => resultado(R) }));
 }
 
@@ -1469,6 +1913,7 @@ function fecharResultado(R, honra) {
     else if (estrelas === 0) reg.bpm = Math.max(40, antes - 8);
     else reg.bpm = antes;
     reg.melhor = Math.max(reg.melhor || 0, estrelas ? antes : 0);
+    leitner(L.id, estrelas);
     if (reg.bpm !== antes) msgBpm = reg.bpm > antes ? `Próxima vez: ♩ ${reg.bpm} (+4)` : `Próxima vez: ♩ ${reg.bpm} — mais devagar para limpar`;
     R.xp += estrelas * 10;
   }
@@ -1550,7 +1995,75 @@ function rLivre() {
     b.onclick = () => { lv.prog = k; salvar(); rLivre(); };
     pg.appendChild(b);
   });
+  const dg = $('#livreDiag'); dg.innerHTML = '';
+  [[true, 'Mostrar'], [false, 'Esconder']].forEach(([v, t]) => {
+    const b = el('button', !!S.cfg.diagrama === v ? 'on' : '', t);
+    b.onclick = () => { S.cfg.diagrama = v; salvar(); rLivre(); };
+    dg.appendChild(b);
+  });
+  rTroca();
 }
+
+/* ---------- Troca-troca (One Minute Changes): batidas por minuto entre dois acordes ---------- */
+const PARES = [['C', 'G'], ['Am', 'E'], ['G', 'D'], ['C', 'F'], ['Em', 'C'], ['Am', 'Dm'], ['D', 'G'], ['C', 'Am']];
+let TROCA = null;   // { par, n, fim, timer, ultima }
+const parKey = p => p.join('-');
+function rTroca() {
+  const lv = S.livre; lv.par = lv.par || 'C-G';
+  const pk = $('#trocaPar'); pk.innerHTML = '';
+  PARES.forEach(p => {
+    const k = parKey(p), rec = S.troca[k];
+    const b = el('button', lv.par === k ? 'on' : '', `${p.map(nomeAc).join(' ↔ ')}${rec ? ` <small>${rec}</small>` : ''}`);
+    b.onclick = () => { if (TROCA) return; lv.par = k; salvar(); rTroca(); };
+    pk.appendChild(b);
+  });
+  if (!TROCA) painelTroca(lv.par.split('-'), 0, 60, S.troca[lv.par]);
+}
+function painelTroca(par, n, resta, rec, prox = 0) {
+  const ac = par[prox];
+  $('#trocaPainel').innerHTML = `<div class="trocaAc">${S.cfg.diagrama ? par.map((k, i) => `<figure class="${i === prox ? 'vez' : ''}">${diagrama(k, 82)}<figcaption>${nomeAc(k)}</figcaption></figure>`).join('') : ''}</div>
+    <div class="trocaVez"><small>agora</small><b>${nomeAc(ac)}</b></div>
+    <div class="grade"><div class="leitura"><small>Trocas</small><b>${n}</b></div><div class="leitura"><small>Tempo</small><b>${Math.ceil(resta)} s</b></div><div class="leitura"><small>Recorde</small><b>${rec || '—'}</b></div></div>
+    <div class="escada">${Array.from({ length: 12 }, (_, k) => `<i class="${k < Math.round(12 * Math.min(1, n / 60)) ? 'on' : ''}"></i>`).join('')}</div>`;
+}
+function contaTroca() {
+  const T = TROCA; if (!T) return;
+  T.n++; painelTroca(T.par, T.n, (T.fim - performance.now()) / 1000, S.troca[parKey(T.par)], T.n % 2);
+}
+async function comecarTroca() {
+  if (TROCA) return pararTroca();
+  const par = S.livre.par.split('-');
+  TROCA = { par, n: 0, fim: performance.now() + 60000, ultima: -1 };
+  $('#trocaLed').classList.add('on'); $('#trocaRot').textContent = 'Parar';
+  if (S.cfg.mic && !(await abrirMic())) {
+    // cada ataque conta como uma troca; 250 ms de folga para não contar a mesma batida duas vezes
+    MIC.ouvinte = t => { if (!TROCA || t - TROCA.ultima < 0.25) return; TROCA.ultima = t; contaTroca(); };
+  } else {
+    const bt = el('button', 'btn pri grande', 'Troquei'); bt.onclick = contaTroca;
+    TROCA.toque = bt;
+  }
+  const c = audio(); clique(c.currentTime + 0.05, true, A.clickBus);
+  TROCA.timer = setInterval(() => {
+    const resta = (TROCA.fim - performance.now()) / 1000;
+    if (resta <= 0) return pararTroca(true);
+    painelTroca(TROCA.par, TROCA.n, resta, S.troca[parKey(TROCA.par)], TROCA.n % 2);
+    if (TROCA.toque) $('#trocaPainel').appendChild(TROCA.toque);
+  }, 200);
+}
+function pararTroca(completo) {
+  const T = TROCA; if (!T) return;
+  clearInterval(T.timer); MIC.ouvinte = null; TROCA = null;
+  $('#trocaLed').classList.remove('on'); $('#trocaRot').textContent = 'Começar 1 minuto';
+  const k = parKey(T.par), rec = S.troca[k] || 0;
+  if (completo) {
+    const c = audio(); clique(c.currentTime + 0.05, true, A.clickBus);
+    if (T.n > rec) S.troca[k] = T.n;
+    S.xp += T.n; S.dias[hoje()] = (S.dias[hoje()] || 0) + 1; salvar();
+  }
+  rTroca();
+  if (completo) $('#trocaPainel').insertAdjacentHTML('afterbegin', `<p class="trocaRes"><b>${T.n} trocas em 1 minuto.</b> ${T.n > rec ? 'Recorde novo!' : `Recorde: ${rec}.`} ${T.n >= 60 ? 'Meta de 60 batida: hora de tentar com a levada.' : `Faltam ${60 - T.n} para a meta de 60.`}</p>`);
+}
+$('#trocaIr').onclick = () => comecarTroca();
 $('#livreBpm').oninput = e => { S.livre.bpm = +e.target.value; $('#livreBpmTxt').innerHTML = visor(S.livre.bpm, 'bpm'); salvar(); };
 $('#livreIr').onclick = () => abrirLivre();
 
@@ -1599,6 +2112,7 @@ function rAjustes() {
   $('#aj-mic').classList.toggle('on', S.cfg.mic);
   $('#aj-lib').classList.toggle('on', S.cfg.liberar);
   $('#aj-banda').classList.toggle('on', S.cfg.banda);
+  $('#aj-diag').classList.toggle('on', S.cfg.diagrama);
   $('#aj-vol').value = S.cfg.vol;
   $('#aj-calTxt').textContent = S.cfg.lat == null ? 'Ainda não calibrado.' : `Atraso medido: ${Math.round(S.cfg.lat * 1000)} ms · limiar ${S.cfg.thr ? S.cfg.thr.toFixed(3) : '—'}`;
   const seg = $('#aj-meta'); seg.innerHTML = '';
@@ -1611,6 +2125,7 @@ function rAjustes() {
 $('#aj-mic').onclick = () => { S.cfg.mic = !S.cfg.mic; salvar(); rAjustes(); };
 $('#aj-lib').onclick = () => { S.cfg.liberar = !S.cfg.liberar; salvar(); rAjustes(); };
 $('#aj-banda').onclick = () => { S.cfg.banda = !S.cfg.banda; salvar(); rAjustes(); };
+$('#aj-diag').onclick = () => { S.cfg.diagrama = !S.cfg.diagrama; salvar(); rAjustes(); };
 $('#aj-vol').oninput = e => { S.cfg.vol = +e.target.value; salvar(); };
 $('#aj-vol').onchange = () => { const c = audio(); clique(c.currentTime + 0.05, true, A.clickBus); };
 $('#aj-cal').onclick = () => abrirCalib(() => ir('ajustes'));
