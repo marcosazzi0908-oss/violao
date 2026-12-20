@@ -503,7 +503,7 @@ function licSeq(id, levs, o) {
   return Object.assign({ id, tipo: 'seq', seq: levs.map(k => LEV[k].h), seqNomes: levs.map(k => LEV[k].nome), base: LEV[levs[0]].h, K: levs.length - 1, chefe: true }, o);
 }
 const UNIDADES = [
-  { id: 'u1', cor: '#E3B23C', ink: '#2A2414', nome: 'Pêndulo', sub: 'Os 6 padrões da apostila, sem mudanças', licoes: [
+  { id: 'u1', cor: '#E3B23C', ink: '#2A2414', nome: 'Pêndulo', sub: 'Os 6 padrões da apostila: as setas não mudam, os acordes trocam', licoes: [
     ...PADROES.map((p, i) => licFixa('u1-' + (i + 1), 'ap' + (i + 1), { bpm0: 60, alvo: 72, metaLimpos: 4 })),
     licSeq('u1-chefe', ['ap1', 'ap2', 'ap3', 'ap4', 'ap5', 'ap6'], { nome: 'Chefe: os seis seguidos', aviso: 2, N: 2, bpm0: 60, alvo: 72 }),
   ] },
@@ -599,6 +599,13 @@ const PROGS = {
 };
 const PROG_LEV = { u1: 'c', u6: 'pop', u2: 'cg', u3: 'ame', u7: 'menor', u8: 'em', u4: 'anos50', u5: 'pop' };
 UNIDADES.forEach(u => { u.faixa = 'lev'; u.licoes.forEach(l => { l.modulo = 'lev'; l.prog = PROGS[PROG_LEV[u.id]]; }); });
+// Pêndulo: as setas ficam fixas, mas a mão esquerda já troca de acorde (pedido dele, 20/12).
+// Começa trocando a cada 2 compassos com acordes fáceis; termina trocando todo compasso.
+{
+  const P1 = { 'u1-1': ['C', 'C', 'G', 'G'], 'u1-2': ['C', 'C', 'G', 'G'], 'u1-3': ['Am', 'Am', 'E', 'E'], 'u1-4': ['Em', 'Em', 'C', 'C'],
+    'u1-5': PROGS.anos50, 'u1-6': PROGS.pop, 'u1-chefe': PROGS.pop };
+  UNIDADES.find(u => u.id === 'u1').licoes.forEach(l => { if (P1[l.id]) l.prog = P1[l.id]; });
+}
 
 /* ---------- dedilhado: fichas por casa ----------
    p = polegar no baixo do acorde, P = baixo alternado, i/m/a = 3ª/2ª/1ª corda,
