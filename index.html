@@ -309,6 +309,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
 .veloc{display:flex;gap:4px;padding:4px;border-radius:10px;background:rgba(0,0,0,.16);align-self:center}
 .veloc button{border:0;background:none;border-radius:7px;padding:8px 11px 6px;font:800 17px/1 var(--disp);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:44px}
 .veloc button small{font:600 12px/1 var(--corpo);opacity:.8}
+.veloc.onde small{word-spacing:3px}
 .veloc button.on{background:var(--ink);color:var(--cor)}
 .recado{position:fixed;left:16px;right:16px;bottom:24px;max-width:520px;margin:0 auto;z-index:20;background:#15130F;color:var(--led-a);padding:14px 16px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.45);display:none}
 .recado.on{display:block}
@@ -336,7 +337,10 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
   .progTxt{font-size:12px;line-height:1.25;margin-top:4px}
   #v-ex .exPe{align-self:end;gap:6px 10px;margin-top:4px}
   #v-ex .btnTexto{padding:7px 9px;font-size:13px}
-  #v-ex .veloc{margin:0}
+  #v-ex .veloc{margin:0;padding:3px}
+  #v-ex .veloc button{min-height:36px}
+  #v-ex .pedal:has(.veloc.onde) .faixa{max-height:50px}
+  #v-ex .veloc.onde small,#v-ex .pedal:has(.veloc.onde) .progLeds,#v-ex .exPe:has(.veloc.onde) .ledPe{display:none}
   #v-ex .veloc button{padding:5px 8px 4px;font-size:15px}
   #v-ex .pe{margin-top:2px;gap:9px}
   #v-ex .footswitch{width:58px;height:58px}
@@ -796,11 +800,12 @@ const romance = camada => ROMANCE.map(([a, b, c]) => camada === 1 ? ['a@' + a, 0
 
 // Pergunta e resposta: o app toca um motivo de 4–5 notas; você responde no compasso seguinte
 const RITMOS_MOTIVO = [[1, 0, 1, 0, 1, 0, 1, 0], [1, 0, 1, 1, 1, 0, 0, 0], [1, 1, 1, 0, 1, 0, 0, 0], [1, 0, 0, 1, 0, 0, 1, 0], [1, 0, 1, 0, 1, 1, 1, 0]];
+const RITMOS_TEMPO = [[1, 0, 1, 0, 1, 0, 1, 0], [1, 0, 1, 0, 1, 0, 0, 0], [1, 0, 0, 0, 1, 0, 1, 0], [1, 0, 1, 0, 0, 0, 1, 0]];
 const MOTIVO_NOTAS = ['3.5', '3.7', '2.5', '2.8', '1.5', '1.8'];   // Dó Ré Mi Sol Lá Dó, cordas 3 a 1
 function gerarPergunta(R, b) {
   if (mod(b, 2) === 0) {
     let k = Math.floor(Math.random() * 3) + 2;   // começa em Mi, Sol ou Lá
-    R.motivo = rnd(RITMOS_MOTIVO).map((v, s) => {
+    R.motivo = rnd(R.soTempos ? RITMOS_TEMPO : RITMOS_MOTIVO).map((v, s) => {
       if (!v) return 0;
       if (s) k = Math.max(0, Math.min(MOTIVO_NOTAS.length - 1, k + rnd([-2, -1, -1, 1, 1, 2])));
       return MOTIVO_NOTAS[k];
@@ -810,7 +815,7 @@ function gerarPergunta(R, b) {
   const deg = R.degrau === 'mix' ? 1 + mod(b >> 1, 3) : R.degrau;
   let pad = R.motivo.slice();
   if (deg === 2) { const u = pad.map((v, s) => v ? s : -1).filter(s => s >= 0).at(-1); pad[u] = 'T'; }
-  if (deg === 3) pad = pad.map((v, s) => s === 0 ? 'T' : 'L');
+  if (deg === 3) pad = pad.map((v, s) => s === 0 ? 'T' : R.soTempos && s % 2 ? 0 : 'L');
   return { pad, escuta: false, nome: ['', 'Repita', 'Troque a última', 'Responda do seu jeito'][deg] };
 }
 // Ouça e toque: ouve, toca sem ver; ouve de novo com as setas; toca de novo sem ver; e troca de levada
@@ -1240,7 +1245,7 @@ function repete(dn, midi) {
 // a nota pedida (ou a oitava acima) está mesmo no som? ela tem de se repetir melhor que os semitons vizinhos.
 // Só livra do alarme falso quando o acorde de fundo confunde a leitura; um dedo na casa ao lado continua sendo pego.
 function bateCom(dn, exp) {
-  return [exp, exp + 12].some(m => { const v = repete(dn, m); return v < 0.55 && v < repete(dn, m + 1) && v < repete(dn, m - 1); });
+  return [exp, exp + 12].some(m => { const v = repete(dn, m); return v < 0.7 && v < repete(dn, m + 1) && v < repete(dn, m - 1); });
 }
 // a nota (semitom inteiro) que soou: do agudo para o grave, a primeira que se repete e é um vale
 function notaOuvida(dn) {
@@ -1536,11 +1541,11 @@ function planejarMut(R, b) {
     }
   } else if (R.modulo === 'solo') {
     // dois dedos vizinhos da permutação trocam de lugar
-    const perm = R.cur.slice(0, 4), volta = R.cur[4] !== perm[0];
+    const perm = R.soTempos ? R.cur.filter((v, s) => s % 2 === 0) : R.cur.slice(0, 4), volta = !R.soTempos && R.cur[4] !== perm[0];
     let k; do { k = Math.floor(Math.random() * 3); } while (k === R.ultCasa);
     R.ultCasa = k;
     [perm[k], perm[k + 1]] = [perm[k + 1], perm[k]];
-    g = perm.concat(volta ? perm.slice().reverse() : perm);
+    g = R.soTempos ? perm.flatMap(v => [v, 0]) : perm.concat(volta ? perm.slice().reverse() : perm);
     casas = g.map((v, s) => v !== R.cur[s] ? s : -1).filter(s => s >= 0);
     txt = 'a ordem vira ' + perm.join('-');
   } else {
@@ -1724,7 +1729,7 @@ function cabecalho(L, b) {
   if (chave === ultimoCab) return; ultimoCab = chave;
   const quando = dist > 1 ? `<small class="quando">em ${dist} compassos</small>` : `<small class="quando">no próximo compasso</small>`;
   if (L.modulo === 'solo' && !ACORDES[agora]) {
-    box.innerHTML = `<div class="acAgora"><div class="acTxt"><small class="rot">agora</small><span class="ac">${agora}ª corda</span><span class="fn">casas 5 a 8</span></div></div>`
+    box.innerHTML = `<div class="acAgora"><div class="acTxt"><small class="rot">agora</small><span class="ac">${agora}ª corda</span></div></div>`
       + (depois ? `<div class="acDepois"><div class="acTxt"><small class="rot">depois</small><span class="ac">${depois}ª corda</span>${quando}</div></div>` : '');
   } else {
     const f = ACORDES[agora].f;
@@ -1982,9 +1987,70 @@ function rTrilha() {
 
 /* ---------- exercício ---------- */
 let ALVO = null;   // a lição (ou configuração livre) aberta
-function bpmDe(l) { return (S.lic[l.id] && S.lic[l.id].bpm) || l.bpm0; }
+/* ---------- solos só nos tempos ----------
+   Nenhuma nota se perde: em vez de apagar os contratempos, cada nota ganha um tempo inteiro e a
+   sequência ocupa mais compassos (o acorde ou a corda dura junto). Três atalhos:
+   - notas livres (~) são passeio, não sequência: as dos contratempos só saem;
+   - se as notas do compasso cabem nos tempos (Ode à Alegria), só encostam no tempo vizinho;
+   - se as metades ficam iguais (1-2-3-4 duas vezes), basta uma. */
+const passoDe = G => G === 6 ? 3 : 2;
+const barrasDe = l => l.seqFrases ? l.seqFrases.flat() : l.seq || l.frase || [l.base];
+const temContra = l => l.modulo === 'solo' && (!!l.gerar || barrasDe(l).some(bar => bar.some((v, s) => v && s % passoDe(bar.length))));
+function encosta(bar) {
+  const P = passoDe(bar.length), out = Array(bar.length).fill(0); let ult = -1;
+  for (let s = 0; s < bar.length; s++) if (bar[s]) {
+    ult = Math.max(ult + 1, Math.floor(s / P));
+    if (ult * P >= bar.length) return null;
+    out[ult * P] = bar[s];
+  }
+  return out;
+}
+function nosTempos(bars, umAcorde) {
+  const G = bars[0].length, P = passoDe(G);
+  if (bars.some(bar => bar.includes('L'))) return { bars: bars.map(bar => bar.map((v, s) => s % P ? 0 : v)), fator: 1 };
+  const enc = bars.map(encosta);
+  if (enc.every(Boolean)) return { bars: enc, fator: 1 };
+  const partes = bars.map(bar => Array.from({ length: P }, (_, k) => {
+    const n = G / P, out = Array(G).fill(0);
+    for (let q = 0; q < n; q++) out[q * P] = bar[k * n + q];
+    return out;
+  }));
+  if (partes.every(ps => ps.every(x => x.join() === ps[0].join()))) return { bars: partes.map(ps => ps[0]), fator: 1 };
+  const todas = partes.flat();
+  return { bars: umAcorde ? todas.filter(bar => bar.some(v => v)) : todas, fator: P };
+}
+function soTempos(l) {
+  const n = Object.assign({}, l, { soTempos: true, fator: 1 });
+  if (l.gerar) return n;
+  const um = !l.prog || l.prog.length === 1;
+  if (l.tipo === 'seq') {
+    const cs = (l.seqFrases || l.seq.map(b => [b])).map(f => nosTempos(f, um));
+    n.seqFrases = cs.map(c => c.bars); n.fator = cs[0].fator; n.base = n.seqFrases[0][0];
+    return n;
+  }
+  const c = nosTempos(l.frase || [l.base], um);
+  n.base = c.bars[0]; n.fator = c.fator; n.metaLimpos = l.metaLimpos * c.fator;
+  if (c.bars.length > 1) n.frase = c.bars;
+  if (c.fator > 1 && !um) n.prog = l.prog.flatMap(x => Array(c.fator).fill(x));
+  return n;
+}
+function escolhaTempos(L) {
+  const G = L.base.length, P = passoDe(G), todas = [...Array(G).keys()], lb = a => a.map(k => rotulo(k, G)).join(' ');
+  const box = el('div', 'veloc onde'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Onde tocar');
+  for (const [v, nome, sub] of [[true, 'Só nos tempos', lb(todas.filter(k => k % P === 0))], [false, 'Com contratempos', lb(todas)]]) {
+    const on = !!S.cfg.soTempos === v, b = el('button', on ? 'on' : '', `${nome}<small>${sub}</small>`);
+    b.setAttribute('aria-pressed', on);
+    b.onclick = () => { S.cfg.soTempos = v; salvar(); abrirLicao(licPorId(L.id)); };
+    box.append(b);
+  }
+  return box;
+}
+// o andamento de cada jeito de tocar é guardado à parte
+const chaveBpm = l => l.soTempos ? 'bpmT' : 'bpm';
+function bpmDe(l) { return (S.lic[l.id] && S.lic[l.id][chaveBpm(l)]) || l.bpm0; }
 
 function abrirLicao(l) {
+  if (S.cfg.soTempos && temContra(l)) l = soTempos(l);
   ALVO = Object.assign({}, l, { modo: 'licao', bpm: bpmDe(l) });
   telaPronto();
 }
@@ -2076,6 +2142,7 @@ function telaPronto() {
     dg.onclick = () => { S.cfg.diagrama = !S.cfg.diagrama; salvar(); telaPronto(); };
     box.append(dg);
   }
+  if (L.modo === 'licao' && temContra(licPorId(L.id))) box.append(escolhaTempos(L));
   if (L.modo === 'licao') box.append(velocidades(L));
   box.append(pedalPe('Começar', false, () => comecar(L)));
   $('#exNota').textContent = S.cfg.mic
@@ -2094,7 +2161,7 @@ function botaoParar(rotulo = 'Parar') {
 
 function demo(L) {
   botaoParar();
-  const n = L.gerar ? 4 : L.frase ? Math.min(4, L.frase.length) : L.seqFrases ? Math.min(4, L.seqFrases[0].length) : 2;
+  const n = L.gerar ? 4 : L.frase ? Math.min(4 * (L.fator || 1), L.frase.length) : L.seqFrases ? Math.max(2, Math.min(4 * (L.fator || 1), L.seqFrases[0].length)) : 2;
   $('#avisoTxt').textContent = `Ouça: ${n} compassos, sem mudanças.`;
   iniciar(Object.assign({}, L, { modo: 'demo', modulo: L.modulo || 'lev', tipo: 'fixo', metaLimpos: Infinity, aoFim: () => telaPronto() }));
   RUN.fimBar = n;
@@ -2153,20 +2220,20 @@ function fecharResultado(R, honra) {
   if (L.modo === 'licao') {
     const reg = S.lic[L.id] = S.lic[L.id] || {};
     reg.est = Math.max(reg.est || 0, estrelas);
-    const antes = L.bpm, seu = bpmDe(L);
+    const antes = L.bpm, seu = bpmDe(L), kb = chaveBpm(L);
     // treinar no lento, ou arriscar o alvo e errar, não mexe no seu andamento
-    if (L.vel === 'lento' || (L.vel === 'alvo' && estrelas < 2)) reg.bpm = seu;
-    else if (estrelas >= 2) reg.bpm = Math.min(antes + 4, L.alvo + 24);
-    else if (estrelas === 0) reg.bpm = Math.max(40, antes - 8);
-    else reg.bpm = antes;
-    reg.melhor = Math.max(reg.melhor || 0, estrelas ? antes : 0);
+    if (L.vel === 'lento' || (L.vel === 'alvo' && estrelas < 2)) reg[kb] = seu;
+    else if (estrelas >= 2) reg[kb] = Math.min(antes + 4, L.alvo + 24);
+    else if (estrelas === 0) reg[kb] = Math.max(40, antes - 8);
+    else reg[kb] = antes;
+    if (!L.soTempos) reg.melhor = Math.max(reg.melhor || 0, estrelas ? antes : 0);
     leitner(L.id, estrelas);
-    if (reg.bpm !== seu) msgBpm = reg.bpm > seu ? `Próxima vez: ♩ ${reg.bpm} (+${reg.bpm - seu})` : `Próxima vez: ♩ ${reg.bpm} — mais devagar para limpar`;
+    if (reg[kb] !== seu) msgBpm = reg[kb] > seu ? `Próxima vez: ♩ ${reg[kb]} (+${reg[kb] - seu})` : `Próxima vez: ♩ ${reg[kb]} — mais devagar para limpar`;
     R.xp += estrelas * 10;
   }
   if (R.comboMax > S.comboMax) S.comboMax = R.comboMax;
   S.xp += R.xp;
-  S.hist.unshift({ d: hoje(), id: L.id, nome: L.nome, bpm: L.bpm, est: estrelas, prec: prec == null ? null : Math.round(prec * 100), tend: tend == null ? null : Math.round(tend * 1000), honra });
+  S.hist.unshift({ d: hoje(), id: L.id, nome: L.nome + (L.soTempos ? ' (só nos tempos)' : ''), bpm: L.bpm, est: estrelas, prec: prec == null ? null : Math.round(prec * 100), tend: tend == null ? null : Math.round(tend * 1000), honra });
   S.hist = S.hist.slice(0, 60);
   salvar();
 
