@@ -150,10 +150,22 @@ header.top h1{font-size:34px;flex:1;color:var(--serig);font-weight:900}
 .cel path{fill:none;stroke:#8E846E;stroke-width:1.8}
 .cel.hit path{fill:var(--azul);stroke:var(--azul-esc)}
 .cel.ativo path{stroke-width:2.6}
-.cel.aviso{background:#FBE2A6}
-.cel.aviso .led{background:var(--led-a);box-shadow:0 0 10px var(--led-a);animation:pisca .5s steps(1) infinite}
-@keyframes pisca{50%{opacity:.25}}
-.cel.mudou{box-shadow:inset 0 0 0 2px var(--led-a)}
+/* a próxima sequência: pequena, embaixo da grade, com a contagem até ela entrar */
+.proxSeq{display:none;margin:10px 0 0;padding:7px 0 2px;border-top:2px dashed rgba(38,36,29,.22)}
+.proxSeq.on{display:block}
+.proxSeq .linha{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px;padding:0 4px;font-size:14px;line-height:1.2;color:var(--tinta-2)}
+.proxSeq .conta{flex:none;font-size:13px;white-space:nowrap}
+.proxSeq .conta b{display:inline-block;min-width:26px;margin-right:4px;padding:3px 5px 2px;border-radius:6px;background:#15130F;color:var(--led-a);font:800 20px/1 var(--disp);text-align:center}
+.proxSeq .baixo2{height:34px;margin-top:3px;display:grid;align-items:center}
+.proxSeq .mini{grid-template-columns:repeat(var(--g),1fr);gap:0;row-gap:0}
+.proxSeq .mini span{display:grid;place-items:center;border-radius:5px;padding:2px 0}
+.proxSeq .mini svg{width:auto;height:28px}
+.proxSeq .mini.txt span{height:auto;background:transparent;padding:0}
+.proxSeq .mini.txt span i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 13px/1 var(--disp);font-style:normal}
+.proxSeq .mini span.nova{background:#F6D789}
+.proxSeq .pips{display:flex;gap:7px;padding:0 4px}
+.proxSeq .pips i{width:11px;height:11px;border-radius:50%;background:rgba(38,36,29,.2)}
+.proxSeq .pips i.on{background:#2E8A4E}
 .cel .lb{font:800 20px/1 var(--disp);color:var(--tinta);margin-top:4px}
 .cel:nth-child(even) .lb{color:#8E846E;font-weight:700}
 .cel .fb{width:8px;height:8px;border-radius:50%;margin-top:5px}
@@ -234,7 +246,7 @@ nav.baixo button i{width:9px;height:9px;border-radius:50%;background:var(--led-o
 nav.baixo button.on{color:var(--serig)}
 nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
 
-@media (prefers-reduced-motion:reduce){ .cel.aviso .led{animation:none} .pulso{animation:none} #bracoSolo .bate{animation:none!important} }
+@media (prefers-reduced-motion:reduce){ .pulso{animation:none} #bracoSolo .bate{animation:none!important} }
 /* seletor de faixas: a chave de canal do amplificador */
 .seletor{display:flex;background:#1C1B18;border-radius:12px;padding:5px;margin:0 0 18px;box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
 .seletor button{flex:1;border:0;background:transparent;color:#B9B29E;font:800 19px/1 var(--disp);padding:11px 4px 10px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:7px}
@@ -339,6 +351,16 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
   .setas.g16{row-gap:4px}
   .cel .led{margin-bottom:4px}
   .cel .lb{margin-top:2px;font-size:17px}
+  .proxSeq{margin-top:4px;padding-top:3px}
+  .janela:has(.proxSeq.on) .g16 .cel svg{max-width:20px}
+  .janela:has(.proxSeq.on):has(.g16) .diag{width:58px}
+  .janela:has(.proxSeq.on):has(.g16) .acDepois .diag{width:46px}
+  .janela:has(.proxSeq.on):has(.g16) .acordes{margin-bottom:2px}
+  .proxSeq .linha{min-height:22px;font-size:13px}
+  .proxSeq .conta b{font-size:17px}
+  .proxSeq .baixo2{height:24px;margin-top:1px}
+  .proxSeq .mini svg{height:20px}
+  .proxSeq .mini.txt span i{width:20px;height:20px;font-size:12px}
   .cel .fb{margin-top:2px}
   .cordas{height:112px}
   .acordes .diag{width:80px}
@@ -385,6 +407,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
       <div class="acordes" id="exAcorde"></div>
       <div id="bracoSolo"></div>
       <div class="setas" id="setas"></div>
+      <div class="proxSeq" id="proxSeq"></div>
       <div class="contagem" id="contagem">1</div>
     </div>
     <div class="faixa" id="avisoTxt">.</div>
@@ -570,11 +593,11 @@ const UNIDADES = [
     ...['quatro', 'balada', 'boom', 'comum', 'sem3', 'cheio'].map((k, i) => licFixa('u6-' + (i + 1), k, { bpm0: 60, alvo: 80, metaLimpos: 4 })),
     licSeq('u6-chefe', ['quatro', 'balada', 'boom', 'comum', 'sem3', 'cheio'], { nome: 'Chefe: do quatro ao cheio', aviso: 2, N: 2, bpm0: 64, alvo: 84 }),
   ] },
-  { id: 'u2', cor: '#8CCFB4', ink: '#163A2E', nome: 'Aviso longo', sub: 'A seta pisca 2 compassos antes de mudar', aviso: 2, licoes: [
+  { id: 'u2', cor: '#8CCFB4', ink: '#163A2E', nome: 'Aviso longo', sub: 'A próxima levada aparece embaixo 2 compassos antes', aviso: 2, licoes: [
     ...['ap1', 'ap3', 'quatro', 'balada'].map((k, i) => licMut('u2-' + (i + 1), k, { aviso: 2, N: 4, K: 3, bpm0: 60, alvo: 76 })),
     licMut('u2-chefe', 'comum', { nome: 'Chefe: 5 mudanças', aviso: 2, N: 3, K: 5, bpm0: 64, alvo: 80, chefe: true }),
   ] },
-  { id: 'u3', cor: '#3F6FB5', ink: '#F4ECD8', nome: 'Aviso curto', sub: 'A seta pisca 1 compasso antes', aviso: 1, licoes: [
+  { id: 'u3', cor: '#3F6FB5', ink: '#F4ECD8', nome: 'Aviso curto', sub: 'A próxima levada aparece embaixo 1 compasso antes', aviso: 1, licoes: [
     ...['ap2', 'ap4', 'boom', 'comum'].map((k, i) => licMut('u3-' + (i + 1), k, { aviso: 1, N: 3, K: 4, bpm0: 64, alvo: 84 })),
     licMut('u3-chefe', 'sem3', { nome: 'Chefe: 6 mudanças', aviso: 1, N: 3, K: 6, bpm0: 66, alvo: 88, chefe: true }),
   ] },
@@ -1343,9 +1366,9 @@ function agendar(R, i) {
     if (R.gerar) {
       const g = R.gerar(R, b); R.cur = g.pad; R.escBar.set(b, g);
     } else if (R.mut && R.mut.bar === b) {
-      R.cur = R.mut.g; R.ultMut = { bar: b, casas: R.mut.casas }; R.mutCount++;
+      R.cur = R.mut.g; R.ultMut = { bar: b, casas: R.mut.casas, txt: R.mut.txt }; R.mutCount++;
       if (R.mut.frase) { R.frase = R.mut.frase; R.fraseIni = b; }
-      R.mut = null;
+      R.mutVai = R.mut; R.mut = null;   // o som é agendado antes: a tela segura a contagem até o compasso virar
     } else if (R.frase) R.cur = R.frase[mod(b - R.fraseIni, R.frase.length)];
     R.padBar.set(b, R.cur);
   }
@@ -1530,6 +1553,7 @@ function planejarMut(R, b) {
     const s = rnd(cand); R.ultCasa = s;
     g = R.cur.slice(); g[s] ^= 1; casas = [s];
   }
+  if (!txt) txt = R.tipo === 'seq' ? `padrão ${R.seqI + 1}` : `${casas.map(k => nomeCasa(k, R.G)).join(', ')} ${g[casas[0]] ? 'passa a soar' : 'fica em branco'}`;
   const ini = R.t0 + bar * R.comp;
   R.mut = { bar, g, casas, txt, frase, aviso: ini - lead * R.comp, ini };
 }
@@ -1583,7 +1607,7 @@ function montarBraco(escala) {
   const box = $('#bracoSolo'); BR = null; box.innerHTML = '';
   if (MODULO !== 'solo') return;
   const W = Math.max(240, $('#setas').clientWidth || 300), aberta = POS === 1;
-  const gap = DEITADO.matches ? Math.max(17, Math.min(36, (innerHeight - 218) / 5)) : W > 480 ? 32 : 27;
+  const gap = DEITADO.matches ? Math.max(17, Math.min(36, (innerHeight - 218 - $('#proxSeq').offsetHeight) / 5)) : W > 480 ? 32 : 27;
   const y0 = 18, xL = 40, xN = aberta ? xL + 30 : xL, dx = (W - xN - 4) / (aberta ? 4.2 : 4.5);
   const xT = k => xN + (aberta ? 0 : dx * 0.25) + k * dx;            // traste k (0 = o da esquerda da janela)
   const ini = aberta ? 1 : POS, yB = y0 + 5 * gap, H = yB + 34;
@@ -1683,8 +1707,6 @@ function pintar(pad, extra = {}) {
     if (c._k !== k) { c._k = k; c.querySelector('.corpo').innerHTML = corpoCasa(pad[s], s, extra.ctx, extra.oculto); }
     c.classList.toggle('hit', !!pad[s] && !extra.oculto);
     c.classList.toggle('ativo', extra.ativo === s);
-    c.classList.toggle('aviso', !!(extra.aviso && extra.aviso.includes(s)));
-    c.classList.toggle('mudou', !!(extra.mudou && extra.mudou.includes(s)));
     c.querySelector('.fb').className = 'fb ' + ((extra.fb && extra.fb[s]) || '');
   }
 }
@@ -1721,6 +1743,43 @@ const visor = (v, rot) => `${v}<small>${rot}</small>`;
 function pulsoCombo() { const e = $('#exCombo'); e.classList.remove('pulso'); void e.offsetWidth; e.classList.add('pulso'); }
 let ultimoCombo = -1;
 
+/* a próxima sequência, embaixo da grade. Três momentos:
+   1) falta acertar compassos: bolinhas que enchem; 2) a troca já tem hora: contagem em tempos;
+   3) dentro do aviso da lição (2, 1 ou ½ compasso) a sequência nova aparece, com o que muda em amarelo. */
+let ultimaProx = '';
+function caixaProx(chave, linha, conta, baixo) {
+  if (chave === ultimaProx) return; ultimaProx = chave;
+  const e = $('#proxSeq'); e.className = 'proxSeq on';
+  e.innerHTML = `<div class="linha"><span>${linha}</span>${conta ? `<span class="conta">${conta}</span>` : ''}</div><div class="baixo2">${baixo || ''}</div>`;
+}
+function semProx() { ultimaProx = ''; const e = $('#proxSeq'); e.className = 'proxSeq'; e.innerHTML = ''; }
+function miniProx(R, m) {
+  const t = document.createElement('div'); t.innerHTML = miniPad(m.g, R.modulo);
+  const mini = t.firstElementChild; mini.style.setProperty('--g', m.g.length);
+  [...mini.children].forEach((c, k) => {
+    if (R.modulo !== 'lev' && c.textContent) { c.innerHTML = `<i class="${c.className}">${R.modulo === 'ded' ? c.textContent.replace(/\d+$/, '') : c.textContent}</i>`; c.className = ''; }
+    if (R.tipo !== 'seq' && m.casas.includes(k)) c.classList.add('nova');
+  });
+  return t.innerHTML;
+}
+function proximaSeq(R, b, i, vt) {
+  if (R.tipo === 'fixo') return semProx();
+  const m = R.mutVai && b < R.mutVai.bar ? R.mutVai : R.mut;
+  if (!R.aviso) {   // unidade Surpresa: sem contagem, só diz o que mudou depois que mudou
+    const ja = R.ultMut && R.ultMut.bar === b;
+    return caixaProx('s' + (ja ? b : ''), ja ? `Mudou: ${R.ultMut.txt}` : 'Surpresa: a sequência muda sem avisar', '', '');
+  }
+  if (m) {
+    const n = Math.max(1, Math.ceil((m.bar * R.G - i) / R.pulso)), ver = vt >= m.aviso;
+    return caixaProx('m' + m.bar + n + ver, ver ? `A seguir: ${m.txt}` : 'Nova sequência chegando', `<b>${n}</b>${n > 1 ? 'tempos' : 'tempo'}`, ver ? miniProx(R, m) : '');
+  }
+  if (R.mutCount >= R.K) return caixaProx('fim', 'Última sequência: segure até o fim', '', '');
+  // no compasso em que a troca entrou a conta recomeça do zero
+  const f = R.ultMut && b <= R.ultMut.bar ? R.N : Math.max(1, R.N - R.streak), limpo = R.mic ? (f > 1 ? ' limpos' : ' limpo') : '';
+  caixaProx('f' + f + R.N, `Muda depois de ${f} compasso${f > 1 ? 's' : ''}${limpo}`, '',
+    `<div class="pips">${Array.from({ length: R.N }, (_, k) => `<i class="${k < R.N - f ? 'on' : ''}"></i>`).join('')}</div>`);
+}
+
 function desenhar() {
   const R = RUN;
   if (!R || !R.on || R.modo === 'calib') return;
@@ -1743,19 +1802,7 @@ function desenhar() {
   cabecalho(R, b);
   if (R.prog) avisoTroca(R, b, s);
   let txt = '', cls = '';
-  let mostra = pad;
-  if (R.mut && vt >= R.mut.aviso) {
-    extra.aviso = R.mut.casas;
-    const fase = Math.floor((vt - R.mut.aviso) / 0.25) % 2;
-    if (fase) { mostra = pad.slice(); for (const k of R.mut.casas) mostra[k] = R.mut.g[k]; }
-    const quando = b + 1 === R.mut.bar ? 'No próximo compasso' : 'Daqui a 2 compassos';
-    txt = R.mut.txt ? `${quando}: ${R.mut.txt}`
-      : R.tipo === 'seq' ? `${quando}: padrão ${R.seqI + 1}`
-      : `${quando}: ${R.mut.casas.map(k => nomeCasa(k, R.G)).join(', ')} ${R.mut.g[R.mut.casas[0]] ? 'passa a soar' : 'fica em branco'}`;
-    cls = 'on';
-  } else if (R.ultMut && R.ultMut.bar === b) {
-    extra.mudou = R.ultMut.casas;
-  }
+  proximaSeq(R, b, i, vt);
   const esc = R.escBar.get(b);
   if (esc && esc.oculto) extra.oculto = true;
   if (!txt && R.erroMsg && performance.now() < R.erroAte) { txt = R.erroMsg; cls = 'erro'; }
@@ -1765,7 +1812,7 @@ function desenhar() {
   }
   const av = $('#avisoTxt');
   av.className = 'faixa ' + cls; av.textContent = txt || (R.mic ? 'Ouvindo…' : 'Tocando');
-  pintar(mostra, extra);
+  pintar(pad, extra);
   if (R.modulo === 'solo') pintarBraco(pad, extra.ctx, s, proximaNota(R, b, s, pad));
   if (R.combo !== ultimoCombo) { ultimoCombo = R.combo; $('#exCombo').innerHTML = visor(R.combo, 'combo'); }
   progresso(R, b);
@@ -1789,7 +1836,6 @@ function progresso(R, b) {
   } else {
     p = R.mutCount / R.K;
     txt = `Mudanças: ${R.mutCount} de ${R.K}` + (R.mic ? `. De primeira: ${R.mutOk}` : '');
-    if (R.mic && !R.mut && R.mutCount < R.K) txt += `. A próxima vem depois de ${Math.max(0, R.N - R.streak)} compasso(s) limpo(s)`;
   }
   ledsProgresso(p);
   $('#progTxt').textContent = txt;
@@ -1964,7 +2010,7 @@ function metaTexto(L) {
   return `Aguente ${L.K} mudanças (${coisa}). ${AVISOS[L.aviso]}.${L.modulo === 'lev' ? ' O 1 nunca muda.' : ''}`;
 }
 const NOTA_EX = {
-  lev: 'Seta azul: toque. Seta vazada: a mão passa sem encostar. O LED vermelho anda no tempo; o amarelo piscando avisa a seta que vai mudar.',
+  lev: 'Seta azul: toque. Seta vazada: a mão passa sem encostar. O LED vermelho anda no tempo. Quando a levada vai mudar, a próxima aparece pequena embaixo, com a contagem até entrar.',
   ded: 'Cada coluna é uma casa do tempo; a bolinha mostra a corda e o dedo: p polegar (marrom), i indicador (azul), m médio (verde), a anelar (roxo). O microfone confere o tempo; o dedo é com você.',
   solo: 'No braço, a bolinha grande é a nota de agora e a seta leva à próxima. Mão esquerda na posição V: dedo 1 na casa 5, dedo 2 na 6, dedo 3 na 7, dedo 4 na 8. Um dedo por casa, sem tirar os outros do lugar. O microfone confere o tempo e a nota.',
 };
@@ -2009,6 +2055,8 @@ function telaPronto() {
   POS = L.pos || 5;
   montarSetas(L.base.length, L.modulo || 'lev'); pintar(L.base, { ctx: L.prog && L.prog[0], oculto: !!L.gerar && L.modulo === 'lev' });
   ultimoCab = ''; cabecalho(L, 0);
+  if (L.tipo === 'fixo') semProx();
+  else caixaProx('pronto' + L.aviso, L.aviso ? 'A próxima sequência aparece aqui, com a contagem' : 'Surpresa: a sequência muda sem avisar', '', '');
   bracoParado(L);
   $('#exNome').textContent = (TREINO ? `Treino ${TREINO.k + 1}/${TREINO.ids.length}: ` : '') + L.nome;
   $('#exBpm').innerHTML = visor(L.bpm, 'bpm');
