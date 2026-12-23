@@ -88,7 +88,7 @@ header.top h1{font-size:34px;flex:1;color:var(--serig);font-weight:900}
 .mini .h path{fill:var(--azul);stroke:var(--azul-esc)}
 
 /* footswitch */
-.pe{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:20px}
+.pe{display:flex;flex-direction:column;align-items:center;gap:13px;margin-top:20px}
 .footswitch{width:84px;height:84px;border-radius:50%;border:0;position:relative;
   background:radial-gradient(circle at 38% 32%,#FFFFFF,var(--metal-1) 30%,var(--metal-2) 62%,var(--metal-3));
   box-shadow:0 0 0 7px rgba(0,0,0,.18),0 6px 0 7px rgba(0,0,0,.25)}
@@ -127,7 +127,6 @@ header.top h1{font-size:34px;flex:1;color:var(--serig);font-weight:900}
 .acordes{flex-wrap:wrap;align-items:center}
 .acordes .acTxt{display:flex;flex-direction:column;gap:3px}
 .acordes .diag{color:var(--tinta);flex:none}
-.acordes .braco{color:var(--tinta);width:170px;height:auto;flex:none}
 .troca{margin:12px 0}
 .trocaAc{display:flex;gap:16px;color:var(--ink)}
 .trocaAc:empty{display:none}
@@ -168,8 +167,8 @@ header.top h1{font-size:34px;flex:1;color:var(--serig);font-weight:900}
 .progLeds i{flex:1;height:8px;border-radius:2px;background:rgba(0,0,0,.25)}
 .progLeds i.on{background:var(--ink)}
 .progTxt{font-size:14px;margin-top:6px;opacity:.85}
-.exPe{display:flex;align-items:flex-end;justify-content:center;gap:28px;margin-top:6px}
-.btnTexto{border:2px solid currentColor;background:none;border-radius:999px;padding:8px 16px;font-weight:600;margin-bottom:30px}
+.exPe{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:10px 20px;margin-top:10px}
+.btnTexto{border:2px solid currentColor;background:none;border-radius:999px;padding:8px 16px;font-weight:600}
 .nota{font-size:14px;color:#BDB8A6;margin:14px 4px 0}
 .pulso{animation:pulso .25s}
 @keyframes pulso{50%{transform:scale(1.15)}}
@@ -235,16 +234,7 @@ nav.baixo button i{width:9px;height:9px;border-radius:50%;background:var(--led-o
 nav.baixo button.on{color:var(--serig)}
 nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
 
-@media (orientation:landscape) and (max-height:520px){
-  header.top{padding:6px 16px}
-  #v-ex .pedal{padding:12px 14px}
-  .exTopo h2{font-size:24px}
-  .cel svg{max-width:46px}
-  .cel .led{margin-bottom:4px}
-  .footswitch{width:64px;height:64px}
-  .footswitch::after{inset:16px}
-}
-@media (prefers-reduced-motion:reduce){ .cel.aviso .led{animation:none} .pulso{animation:none} }
+@media (prefers-reduced-motion:reduce){ .cel.aviso .led{animation:none} .pulso{animation:none} #bracoSolo .bate{animation:none!important} }
 /* seletor de faixas: a chave de canal do amplificador */
 .seletor{display:flex;background:#1C1B18;border-radius:12px;padding:5px;margin:0 0 18px;box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
 .seletor button{flex:1;border:0;background:transparent;color:#B9B29E;font:800 19px/1 var(--disp);padding:11px 4px 10px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:7px}
@@ -283,13 +273,78 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
 .mini.txt span.d-p{background:#7A4A2A} .mini.txt span.d-i{background:#2F5FA6} .mini.txt span.d-m{background:#2E8A4E} .mini.txt span.d-a{background:#7B4FA0}
 .mini.txt span.f1{background:#2F5FA6} .mini.txt span.f2{background:#2E8A4E} .mini.txt span.f3{background:#C7871A} .mini.txt span.f4{background:#B8322A} .mini.txt span.alvo{background:#1E7A3E}
 /* solos: o dedo e a casa */
-.dedo{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 6px}
-.dedo b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 23px/1 var(--disp);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
-.dedo small{font-size:12px;color:var(--tinta-2);white-space:nowrap}
-.dedo.vazio{height:68px}
+.dedo{display:grid;place-items:center;height:28px}
+.dedo b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 17px/1 var(--disp);color:#fff}
+.dedo.f0 b{background:var(--papel);color:var(--tinta);box-shadow:inset 0 0 0 2px var(--tinta)}
+.janela:has(.m-solo) .acTxt{flex-direction:row;align-items:baseline;gap:7px}
+.janela:has(.m-solo) .acDepois{padding:4px 8px}
+.janela:has(.m-solo) .ac{font-size:24px}
+.janela:has(.m-solo) .acDepois .ac{font-size:20px}
+#bracoSolo:empty{display:none}
+#bracoSolo{margin:0 0 10px;cursor:pointer;touch-action:manipulation}
+#bracoSolo svg{display:block;font-family:var(--disp)}
+#bracoSolo .apag{opacity:.62}
+#bracoSolo .agora circle{filter:drop-shadow(0 0 5px rgba(255,255,255,.75))}
+#bracoSolo .bate{transform-box:fill-box;transform-origin:center;animation:bate .18s ease-out}
+@keyframes bate{from{transform:scale(1.35)}}
+#bracoSolo .rumo{stroke:#FFF6DC;stroke-width:3;stroke-linecap:round}
+#bracoSolo .repete,#bracoSolo .proxA{fill:none;stroke:#FFF6DC;stroke-width:2.5;stroke-dasharray:4 4}
+#bracoSolo .alvoA{fill:rgba(51,160,91,.55);stroke:#7DF09F;stroke-width:3}
+#bracoSolo .livreA{fill:rgba(255,246,220,.18);stroke:#FFF6DC;stroke-width:2}
+#bracoSolo .toque circle{fill:#FFB321;stroke:#26241D;stroke-width:2}
+#bracoSolo .toque text{font-size:13px;font-weight:800;fill:#26241D}
+.parafuso.virar{display:grid;place-items:center;padding:0}
+.veloc{display:flex;gap:4px;padding:4px;border-radius:10px;background:rgba(0,0,0,.16);align-self:center}
+.veloc button{border:0;background:none;border-radius:7px;padding:8px 11px 6px;font:800 17px/1 var(--disp);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:44px}
+.veloc button small{font:600 12px/1 var(--corpo);opacity:.8}
+.veloc button.on{background:var(--ink);color:var(--cor)}
+.recado{position:fixed;left:16px;right:16px;bottom:24px;max-width:520px;margin:0 auto;z-index:20;background:#15130F;color:var(--led-a);padding:14px 16px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.45);display:none}
+.recado.on{display:block}
 .f1 b,.mini .f1{background:#2F5FA6} .f2 b,.mini .f2{background:#2E8A4E} .f3 b,.mini .f3{background:#C7871A} .f4 b,.mini .f4{background:#B8322A}
 .mini.txt span{display:grid;place-items:center;height:15px;border-radius:3px;font:800 10px/1 var(--disp);color:#fff;background:transparent}
 .mini.txt span:empty::before{content:'';width:4px;height:4px;border-radius:50%;background:#B5AA90}
+@media (max-width:420px){#v-ex{padding-left:10px;padding-right:10px}#v-ex .pedal{padding:18px 12px 20px}}
+/* celular deitado: a janela do exercício ocupa a esquerda inteira; tudo o mais vai para a coluna da direita */
+@media (orientation:landscape) and (max-height:520px){
+  header.top{padding:6px 16px}
+  #app:has(#v-ex.on){max-width:none}
+  #v-ex{padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))}
+  #v-ex .pedal{padding:7px 12px;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) 236px;grid-template-rows:repeat(5,auto) 1fr;column-gap:12px;min-height:calc(100vh - 12px);min-height:calc(100dvh - 12px)}
+  #v-ex .pedal::before,#v-ex .pedal::after,#v-ex .pes{display:none}
+  #v-ex .janela{grid-column:1;grid-row:1/-1;display:flex;flex-direction:column;justify-content:center;padding:6px 8px}
+  #v-ex .exTopo,#v-ex .visores,#v-ex .faixa,#v-ex .progLeds,#v-ex .progTxt,#v-ex .exPe{grid-column:2}
+  .exTopo{gap:8px;margin-bottom:8px}
+  .exTopo h2{font-size:20px;order:-1}
+  #v-ex .parafuso{width:36px;height:36px}
+  .visores{gap:5px;margin:0 0 6px}
+  .visores .visor{font-size:17px;padding:3px 7px;gap:4px}
+  .visores .visor small{font-size:11px}
+  #v-ex .faixa{margin-top:0;min-height:40px;padding:7px 10px;font-size:14px;line-height:1.3;max-height:62px;overflow:auto}
+  .progLeds{margin-top:7px;gap:2px}
+  .progTxt{font-size:12px;line-height:1.25;margin-top:4px}
+  #v-ex .exPe{align-self:end;gap:6px 10px;margin-top:4px}
+  #v-ex .btnTexto{padding:7px 9px;font-size:13px}
+  #v-ex .veloc{margin:0}
+  #v-ex .veloc button{padding:5px 8px 4px;font-size:15px}
+  #v-ex .pe{margin-top:2px;gap:9px}
+  #v-ex .footswitch{width:58px;height:58px}
+  #v-ex .footswitch::after{inset:14px}
+  .acordes{margin:0 4px 6px;gap:10px}
+  .acordes .ac{font-size:24px}
+  .acordes .acTxt{gap:1px}
+  .acordes .acDepois .quando{max-width:none}
+  #bracoSolo{margin-bottom:4px}
+  .cel svg{max-width:46px}
+  .setas.g16 .cel svg{max-width:28px}
+  .setas.g16{row-gap:4px}
+  .cel .led{margin-bottom:4px}
+  .cel .lb{margin-top:2px;font-size:17px}
+  .cel .fb{margin-top:2px}
+  .cordas{height:112px}
+  .acordes .diag{width:80px}
+  .acordes .acDepois .diag{width:62px}
+  #v-ex .nota{margin:8px 4px}
+}
 </style>
 
 <div id="app">
@@ -297,6 +352,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
   <h1>Dedos de Bolso</h1>
   <span class="visor" id="c-seq" title="Dias seguidos">0<small>dias</small></span>
   <span class="visor ambar" id="c-xp" title="Experiência">0<small>xp</small></span>
+  <button class="parafuso virar" aria-label="Virar a tela" title="Virar a tela"></button>
   <button class="parafuso" id="b-ajustes" aria-label="Ajustes">⚙</button>
 </header>
 
@@ -318,6 +374,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
     <div class="exTopo">
       <button class="parafuso" id="b-voltar" aria-label="Voltar">←</button>
       <h2 id="exNome">—</h2>
+      <button class="parafuso virar" aria-label="Virar a tela" title="Virar a tela"></button>
     </div>
     <div class="visores">
       <span class="visor" id="exBpm">60<small>bpm</small></span>
@@ -326,6 +383,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
     </div>
     <div class="janela">
       <div class="acordes" id="exAcorde"></div>
+      <div id="bracoSolo"></div>
       <div class="setas" id="setas"></div>
       <div class="contagem" id="contagem">1</div>
     </div>
@@ -408,6 +466,7 @@ nav.baixo button.on i{background:var(--led-g);box-shadow:0 0 8px var(--led-g)}
   </div>
 </main>
 
+<div class="recado" id="recado" role="status"></div>
 <nav class="baixo" id="nav">
   <button data-v="trilha" class="on"><i></i>Pedaleira</button>
   <button data-v="livre"><i></i>Bancada</button>
@@ -784,14 +843,14 @@ UNIDADES.push(
     { id: 's5-4', nome: 'Uma frase de blues', frase: [['1.5', 0, '1.8', 0, '1.5', '2.8', '2.5', 0], ['3.7', 0, '3.5', 0, '4.7', 0, 0, 0]] },
     { id: 's5-chefe', nome: 'Chefe: escala, grupos e frase', tipo: 'seq', seqFrases: null, seqNomes: ['cordas 3, 2 e 1', 'a frase de blues', 'a caixa inteira'], K: 2, aviso: 2, N: 2, chefe: true },
   ].map(l => Object.assign({ tipo: 'fixo', modulo: 'solo', prog: ['Am'], escala: true, bandaSolo: true, metaLimpos: 4, bpm0: 56, alvo: 80, pos: 5,
-    nota: 'Cada casa mostra a corda e a casa; o número grande é o dedo (um dedo por casa, dedo 1 na casa 5). O braço em cima mostra a escala: cheias são as notas do acorde.' }, l)) },
+    nota: 'No braço, a bolinha grande é a nota de agora e a seta leva à próxima; o número é o dedo (dedo 1 na casa 5). As bolinhas com nome são a escala; as claras são as notas do acorde.' }, l)) },
   { id: 's6', faixa: 'solo', cor: '#3E8E7E', ink: '#F4ECD8', nome: 'Nota-alvo', sub: 'A banda troca de acorde; no 1 você cai numa nota do acorde novo', licoes: [
     { id: 's6-1', nome: 'Cair no acorde', base: ['T', 0, 0, 0, 0, 0, 0, 0], prog: ['Am', 'Dm'] },
     { id: 's6-2', nome: 'No 1 e no 3', base: ['T', 0, 0, 0, 'T', 0, 0, 0], prog: ['Am', 'Dm', 'Am', 'E'] },
     { id: 's6-3', nome: 'Alvo e passeio', base: ['T', 0, 'L', 'L', 'L', 'L', 'L', 'L'], prog: ['Am', 'Dm'], livreMin: 3 },
     { id: 's6-chefe', nome: 'Chefe: Am, Dm, E, Am', base: ['T', 0, 'L', 'L', 'T', 0, 'L', 'L'], prog: ['Am', 'Dm', 'E', 'Am'], livreMin: 3, metaLimpos: 8, bpm0: 64, alvo: 84, chefe: true },
   ].map(l => Object.assign({ tipo: 'fixo', modulo: 'solo', escala: true, bandaSolo: true, metaLimpos: 4, bpm0: 60, alvo: 80, pos: 5,
-    nota: '◆ = qualquer nota do acorde (as bolinhas cheias do braço). ~ = livre: toque o que quiser da escala, ou nada. O microfone confere a nota.' }, l)) },
+    nota: '◆ = qualquer nota do acorde: elas acendem em verde no braço. ~ = livre: toque o que quiser da escala, ou nada. O microfone confere a nota.' }, l)) },
   { id: 's7', faixa: 'solo', cor: '#D98B3A', ink: '#2B1606', nome: 'Pergunta e resposta', sub: 'O app toca uma frase; você responde no compasso seguinte', licoes: [
     { id: 's7-1', nome: 'Degrau 1: repita', degrau: 1 },
     { id: 's7-2', nome: 'Degrau 2: troque a última nota', degrau: 2 },
@@ -805,7 +864,7 @@ UNIDADES.push(
     { id: 's8-2', nome: 'Segunda frase (compassos 5 a 8)', frase: ODE.slice(4), prog: ODE_AC.slice(4) },
     { id: 's8-chefe', nome: 'Chefe: a melodia inteira', frase: ODE, prog: ODE_AC, metaLimpos: 8, bpm0: 72, alvo: 96, chefe: true },
   ].map(l => Object.assign({ tipo: 'fixo', modulo: 'solo', bandaSolo: true, metaLimpos: 4, bpm0: 66, alvo: 92, pos: 1, base: l.frase[0],
-    nota: 'Posição aberta: o número grande é o dedo e a casa ao mesmo tempo (dedo 1 na casa 1, dedo 3 na casa 3); “solta” é a corda sem dedo.' }, l)) },
+    nota: 'Posição aberta: dedo 1 na casa 1, dedo 3 na casa 3. O “o” antes da pestana é a corda solta, sem dedo.' }, l)) },
 );
 // o chefe da pentatônica encadeia as frases das lições anteriores
 (l => { const s5 = UNIDADES.find(u => u.id === 's5').licoes; l.seqFrases = [s5[0].frase, s5[3].frase, s5[1].frase]; l.base = l.seqFrases[0][0]; })(UNIDADES.find(u => u.id === 's5').licoes.at(-1));
@@ -1155,6 +1214,11 @@ function repete(dn, midi) {
   const i = Math.floor(tau), fr = tau - i;
   return Math.min(dn[i] * (1 - fr) + dn[i + 1] * fr, dn[i], dn[i + 1]);
 }
+// a nota pedida (ou a oitava acima) está mesmo no som? ela tem de se repetir melhor que os semitons vizinhos.
+// Só livra do alarme falso quando o acorde de fundo confunde a leitura; um dedo na casa ao lado continua sendo pego.
+function bateCom(dn, exp) {
+  return [exp, exp + 12].some(m => { const v = repete(dn, m); return v < 0.55 && v < repete(dn, m + 1) && v < repete(dn, m - 1); });
+}
 // a nota (semitom inteiro) que soou: do agudo para o grave, a primeira que se repete e é um vale
 function notaOuvida(dn) {
   if (!dn) return null;
@@ -1357,7 +1421,7 @@ function avaliarCasa(R, sl) {
       nota = Math.abs(dev) <= 0.035 ? 'p' : 'b';
       // solo: a nota ouvida (semitom inteiro, qualquer oitava) tem de ser a da casa; sem leitura, vale o tempo
       const m = (sl.exp != null || sl.alvo) ? notaOuvida(o.dn) : null;
-      if (sl.exp != null && m != null && mod(m - sl.exp, 12) !== 0) {
+      if (sl.exp != null && m != null && mod(m - sl.exp, 12) !== 0 && !bateCom(o.dn, sl.exp)) {
         ok = false; nota = 'x';
         erroAviso(R, `Nota errada em ${nomeCasa(sl.s, R.G)}: era ${nomeMidi(sl.exp)}, soou ${nomeMidi(m)}`);
       }
@@ -1498,31 +1562,109 @@ function corpoCasa(v, s, ctx, oculto) {
     return h + '</div>';
   }
   if (MODULO === 'solo') {
+    // a régua só diz QUANDO e com que dedo; o ONDE está no braço grande
     if (!v) return '<div class="dedo vazio"></div>';
-    if (v === 'T') return '<div class="dedo alvo"><b>◆</b><small>nota do acorde</small></div>';
-    if (v === 'L') return '<div class="dedo livre"><b>~</b><small>livre</small></div>';
+    if (v === 'T') return '<div class="dedo alvo"><b>◆</b></div>';
+    if (v === 'L') return '<div class="dedo livre"><b>~</b></div>';
     const n = infoSolo(v, ctx, POS);
-    const onde = typeof v === 'number' ? `casa ${n.casa}` : `${n.corda}ª c${n.casa}`;
-    return `<div class="dedo f${n.dedo}"><b>${n.dedo || 'o'}</b><small>${n.dedo ? onde : `${n.corda}ª solta`}</small></div>`;
+    return `<div class="dedo f${n.dedo}"><b>${n.dedo || 'o'}</b></div>`;
   }
   return svgSeta(s);
 }
-/* braço na posição V (casas 5–8): a escala vazada, as notas do acorde cheias na cor da função */
-function braco(acorde) {
-  const a = ACORDES[acorde], pcs = a ? a.m.filter(m => m != null).map(m => mod(m, 12)) : [];
-  const cor = a ? { T: '#1E9C4A', S: '#C99A12', D: '#D3322A' }[a.f] : '#26241D';
-  const x0 = 22, dx = 40, y0 = 8, dy = 11;
-  let s = `<svg class="braco" viewBox="0 0 190 76" role="img" aria-label="Braço, casas 5 a 8: notas de ${nomeAc(acorde)} em destaque">`;
-  for (let c = 1; c <= 6; c++) s += `<line x1="${x0 - 14}" x2="${x0 + dx * 4}" y1="${y0 + (c - 1) * dy}" y2="${y0 + (c - 1) * dy}" stroke="currentColor" stroke-width="${0.6 + c * 0.2}" opacity=".7"/>`;
-  for (let k = 0; k <= 4; k++) s += `<line x1="${x0 + k * dx}" x2="${x0 + k * dx}" y1="${y0}" y2="${y0 + 5 * dy}" stroke="currentColor" stroke-width="1.4" opacity=".55"/>`;
-  for (let k = 0; k < 4; k++) s += `<text x="${x0 + (k + 0.5) * dx}" y="${y0 + 5 * dy + 13}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">${5 + k}</text>`;
-  s += `<text x="0" y="${y0 + 3}" font-size="8" fill="currentColor" opacity=".7">1ª</text><text x="0" y="${y0 + 5 * dy + 3}" font-size="8" fill="currentColor" opacity=".7">6ª</text>`;
-  for (let c = 1; c <= 6; c++) for (let f = 5; f <= 8; f++) {
-    const pc = mod(ABERTA[c] + f, 12), x = x0 + (f - 5 + 0.5) * dx, y = y0 + (c - 1) * dy;
-    if (pcs.includes(pc)) s += `<circle cx="${x}" cy="${y}" r="4.6" fill="${cor}"/>`;
-    else if (ESCALA_AM.has(pc)) s += `<circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>`;
+/* o braço dos solos, deitado como na tablatura (1ª corda em cima, pestana à esquerda).
+   Camada fixa: madeira, trastes, cordas e a escala. Camada das notas (redesenhada a cada casa do compasso):
+   a nota de agora cheia e grande, uma seta até a próxima (vazada), e as outras do compasso apagadas. */
+const COR_DEDO = ['#F4ECD8', '#3E78CC', '#33A05B', '#DB9420', '#D8432F'];
+const NOME_CORDA = ['', 'Mi', 'Si', 'Sol', 'Ré', 'Lá', 'Mi'];
+const NOME_NOTA = ['Dó', 'Dó♯', 'Ré', 'Ré♯', 'Mi', 'Fá', 'Fá♯', 'Sol', 'Sol♯', 'Lá', 'Lá♯', 'Si'];
+const DEITADO = matchMedia('(orientation:landscape) and (max-height:520px)');
+let BR = null;   // geometria e o que já está desenhado
+function montarBraco(escala) {
+  const box = $('#bracoSolo'); BR = null; box.innerHTML = '';
+  if (MODULO !== 'solo') return;
+  const W = Math.max(240, $('#setas').clientWidth || 300), aberta = POS === 1;
+  const gap = DEITADO.matches ? Math.max(17, Math.min(36, (innerHeight - 218) / 5)) : W > 480 ? 32 : 27;
+  const y0 = 18, xL = 40, xN = aberta ? xL + 30 : xL, dx = (W - xN - 4) / (aberta ? 4.2 : 4.5);
+  const xT = k => xN + (aberta ? 0 : dx * 0.25) + k * dx;            // traste k (0 = o da esquerda da janela)
+  const ini = aberta ? 1 : POS, yB = y0 + 5 * gap, H = yB + 34;
+  BR = { W, H, gap, r: Math.min(gap * 0.48, 15), ini, aberta, escala, ctx: undefined, k: null,
+    x: f => f === 0 ? xL + 13 : xT(f - ini) + dx / 2, y: c => y0 + (c - 1) * gap };
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Braço do violão, casas ${ini} a ${ini + 3}. A 1ª corda, a mais fina, está em cima.">`;
+  s += `<defs><marker id="pontaSeta" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#FFF6DC"/></marker></defs>`;
+  s += `<rect x="${xN}" y="${y0 - 13}" width="${W - xN}" height="${5 * gap + 26}" rx="3" fill="#4B2D1E"/>`;
+  for (let k = 0; k < 4; k++) if ([3, 5, 7, 9].includes(ini + k)) s += `<circle cx="${xT(k) + dx / 2}" cy="${y0 + 2.5 * gap}" r="${gap * 0.2}" fill="#D9CFB4" opacity=".55"/>`;
+  for (let k = 0; k <= 4; k++) s += k === 0 && aberta ? `<rect x="${xN - 5}" y="${y0 - 13}" width="7" height="${5 * gap + 26}" fill="#F4ECD8" stroke="#8E846E"/>`
+    : `<line x1="${xT(k)}" x2="${xT(k)}" y1="${y0 - 13}" y2="${yB + 13}" stroke="#C9C4B4" stroke-width="2.5"/>`;
+  for (let c = 1; c <= 6; c++) {
+    const y = BR.y(c);
+    s += `<line x1="${aberta ? xL - 2 : xN}" x2="${W}" y1="${y}" y2="${y}" stroke="${c > 3 ? '#C9A35C' : '#D8D8D2'}" stroke-width="${0.9 + c * 0.42}"/>`;
+    s += `<text x="0" y="${y + 4.5}" font-size="13" font-weight="700" fill="#26241D">${c}ª</text><text x="17" y="${y + 4}" font-size="11" fill="#5F5949">${NOME_CORDA[c]}</text>`;
   }
-  return s + '</svg>';
+  for (let k = 0; k < 4; k++) s += `<text x="${xT(k) + dx / 2}" y="${H - 5}" font-size="13" font-weight="700" text-anchor="middle" fill="#26241D">${k ? '' : 'casa '}${ini + k}</text>`;
+  box.innerHTML = s + '<g class="bEsc"></g><g class="bNotas"></g></svg>';
+}
+const pcsAcorde = k => ACORDES[k] ? ACORDES[k].m.filter(m => m != null).map(m => mod(m, 12)) : [];
+// a escala por baixo: cheias são as notas do acorde de agora; vazadas, o resto da escala
+function camadaEscala(ctx) {
+  const pcs = pcsAcorde(ctx); let s = '';
+  if (BR.escala) for (let c = 1; c <= 6; c++) for (let f = BR.ini; f < BR.ini + 4; f++) {
+    const pc = mod(ABERTA[c] + f, 12), no = pcs.includes(pc);
+    if (!no && !ESCALA_AM.has(pc)) continue;
+    s += `<circle cx="${BR.x(f)}" cy="${BR.y(c)}" r="${BR.r * 0.72}" fill="${no ? '#E9DDBE' : '#4B2D1E'}" stroke="#E9DDBE" stroke-width="1.4"/>`
+      + `<text x="${BR.x(f)}" y="${BR.y(c) + 3.4}" font-size="${NOME_NOTA[pc].length > 3 ? 8 : 9.5}" font-weight="600" text-anchor="middle" fill="${no ? '#26241D' : '#E9DDBE'}">${NOME_NOTA[pc]}</text>`;
+  }
+  $('#bracoSolo .bEsc').innerHTML = s;
+}
+// onde estão as notas de uma casa pedida: uma só, ou todas as do acorde (T), ou todas as da escala (L)
+function pontosDe(v, ctx) {
+  if (!v) return [];
+  if (v !== 'T' && v !== 'L') { const n = infoSolo(v, ctx, POS); return [{ c: n.corda, f: n.casa, d: n.dedo }]; }
+  const pcs = pcsAcorde(ctx), out = [];
+  for (let c = 1; c <= 6; c++) for (let f = BR.ini; f < BR.ini + 4; f++) {
+    const pc = mod(ABERTA[c] + f, 12);
+    if (v === 'T' ? pcs.includes(pc) : ESCALA_AM.has(pc)) out.push({ c, f });
+  }
+  return out;
+}
+/* pad = o compasso; s = casa que está soando (-1 antes de começar); prox = { v, ctx } da próxima nota */
+function pintarBraco(pad, ctx, s, prox) {
+  if (!BR) return;
+  if (BR.ctx !== ctx) { BR.ctx = ctx; camadaEscala(ctx); }
+  const k = pad.join() + '|' + ctx + '|' + s + '|' + (prox ? prox.v + '@' + prox.ctx : '');
+  if (BR.k === k) return; BR.k = k;
+  let sAt = -1; for (let q = 0; q <= s; q++) if (pad[q]) sAt = q;   // na pausa, a última nota continua marcada
+  const vAt = sAt >= 0 ? pad[sAt] : null, area = v => v === 'T' || v === 'L', r = BR.r;
+  const bola = (p, raio, cls, fill, borda, txt, corTxt) => `<g class="${cls}"><circle cx="${BR.x(p.f)}" cy="${BR.y(p.c)}" r="${raio}" fill="${fill}" stroke="${borda}" stroke-width="${cls === 'apag' ? 1 : 2.5}"/>`
+    + `<text x="${BR.x(p.f)}" y="${BR.y(p.c) + raio * 0.42}" font-size="${raio * 1.25}" font-weight="800" text-anchor="middle" fill="${corTxt}">${txt}</text></g>`;
+  const igual = (a, b) => a && b && a.c === b.c && a.f === b.f;
+  const pAt = vAt && !area(vAt) ? pontosDe(vAt, ctx)[0] : null, pPx = prox && !area(prox.v) ? pontosDe(prox.v, prox.ctx)[0] : null;
+  let h = '';
+  const vistos = new Set();
+  pad.forEach(v => {
+    if (!v || area(v)) return;
+    const p = pontosDe(v, ctx)[0], id = p.c + '.' + p.f;
+    if (vistos.has(id) || igual(p, pAt) || igual(p, pPx)) return; vistos.add(id);
+    h += `<circle cx="${BR.x(p.f)}" cy="${BR.y(p.c)}" r="${r * 0.8}" fill="#4B2D1E"/>` + bola(p, r * 0.74, 'apag', COR_DEDO[p.d], '#FFF6DC', p.d || 'o', p.d ? '#fff' : '#26241D');
+  });
+  if (prox && area(prox.v) && vAt !== prox.v) for (const p of pontosDe(prox.v, prox.ctx)) h += `<circle class="proxA" cx="${BR.x(p.f)}" cy="${BR.y(p.c)}" r="${r}"/>`;
+  if (area(vAt)) for (const p of pontosDe(vAt, ctx)) h += `<circle class="${vAt === 'T' ? 'alvoA' : 'livreA'}" cx="${BR.x(p.f)}" cy="${BR.y(p.c)}" r="${r}"/>`;
+  if (pAt && pPx && !igual(pAt, pPx)) {
+    const x1 = BR.x(pAt.f), y1 = BR.y(pAt.c), x2 = BR.x(pPx.f), y2 = BR.y(pPx.c), d = Math.hypot(x2 - x1, y2 - y1), u = (x2 - x1) / d, w = (y2 - y1) / d;
+    if (d > 2 * r + 8) h += `<line class="rumo" x1="${x1 + u * (r + 3)}" y1="${y1 + w * (r + 3)}" x2="${x2 - u * (r + 4)}" y2="${y2 - w * (r + 4)}" marker-end="url(#pontaSeta)"/>`;
+  }
+  if (pPx && !igual(pPx, pAt)) h += bola(pPx, r * 0.86, 'prox', '#FFF6DC', pPx.d ? COR_DEDO[pPx.d] : '#26241D', pPx.d || 'o', pPx.d ? COR_DEDO[pPx.d] : '#26241D');
+  if (pAt) h += (igual(pPx, pAt) ? `<circle class="repete" cx="${BR.x(pAt.f)}" cy="${BR.y(pAt.c)}" r="${r + 5}"/>` : '')
+    + bola(pAt, r * 1.12, 'agora' + (sAt === s ? ' bate' : ''), COR_DEDO[pAt.d], '#fff', pAt.d || 'o', pAt.d ? '#fff' : '#26241D');
+  $('#bracoSolo .bNotas').innerHTML = h;
+}
+// a próxima nota depois da casa s: neste compasso ou no começo do seguinte
+function proximaNota(R, b, s, pad) {
+  for (let q = s + 1; q < pad.length; q++) if (pad[q]) return { v: pad[q], ctx: ctxDe(R, b) };
+  const nb = b + 1;
+  if (R.fimBar != null && nb >= R.fimBar) return null;
+  const p2 = R.padBar.get(nb) || (R.mut && R.mut.bar === nb ? R.mut.g : R.frase ? R.frase[mod(nb - R.fraseIni, R.frase.length)] : R.gerar ? null : R.cur);
+  const v = p2 && p2.find(x => x);
+  return v ? { v, ctx: ctxDe(R, nb) } : null;
 }
 // na grade de 16 as setas quebram em duas fileiras de 8 (tempos 1–2 em cima, 3–4 embaixo)
 function montarSetas(G = 8, modulo = 'lev') {
@@ -1565,7 +1707,6 @@ function cabecalho(L, b) {
   } else {
     const f = ACORDES[agora].f;
     box.innerHTML = `<div class="acAgora">${diag ? diagrama(agora) : ''}<div class="acTxt"><small class="rot">agora</small><span class="ac f-${f}">${nomeAc(agora)}</span><span class="fn">${FUNCAO[f]}</span></div></div>`
-      + (L.escala ? braco(agora) : '')
       + (depois ? `<div class="acDepois">${diag ? diagrama(depois, 74) : ''}<div class="acTxt"><small class="rot">depois</small><span class="ac f-${ACORDES[depois].f}">${nomeAc(depois)}</span>${quando}</div></div>`
         : `<div class="acDepois igual">${diag ? diagrama(agora, 74) : ''}<div class="acTxt"><small class="rot">depois</small><span class="ac f-${f}">${nomeAc(agora)}</span><small class="quando">sem troca</small></div></div>`);
   }
@@ -1593,6 +1734,7 @@ function desenhar() {
     if (i >= -R.G) { cont.classList.add('on'); cont.textContent = Math.floor(s / R.pulso) + 1; }
     pintar(R.cur, { ctx: ctxDe(R, 0), oculto: !!R.gerar && R.modulo === 'lev' });
     cabecalho(R, 0);
+    if (R.modulo === 'solo') pintarBraco(R.gerar ? [] : R.cur, ctxDe(R, 0), -1, R.gerar ? null : proximaNota(R, 0, -1, R.cur));
     return;
   }
   cont.classList.remove('on');
@@ -1624,6 +1766,7 @@ function desenhar() {
   const av = $('#avisoTxt');
   av.className = 'faixa ' + cls; av.textContent = txt || (R.mic ? 'Ouvindo…' : 'Tocando');
   pintar(mostra, extra);
+  if (R.modulo === 'solo') pintarBraco(pad, extra.ctx, s, proximaNota(R, b, s, pad));
   if (R.combo !== ultimoCombo) { ultimoCombo = R.combo; $('#exCombo').innerHTML = visor(R.combo, 'combo'); }
   progresso(R, b);
 }
@@ -1823,7 +1966,7 @@ function metaTexto(L) {
 const NOTA_EX = {
   lev: 'Seta azul: toque. Seta vazada: a mão passa sem encostar. O LED vermelho anda no tempo; o amarelo piscando avisa a seta que vai mudar.',
   ded: 'Cada coluna é uma casa do tempo; a bolinha mostra a corda e o dedo: p polegar (marrom), i indicador (azul), m médio (verde), a anelar (roxo). O microfone confere o tempo; o dedo é com você.',
-  solo: 'Mão esquerda na posição V: dedo 1 na casa 5, dedo 2 na 6, dedo 3 na 7, dedo 4 na 8. Um dedo por casa, sem tirar os outros do lugar. O microfone confere o tempo e a nota.',
+  solo: 'No braço, a bolinha grande é a nota de agora e a seta leva à próxima. Mão esquerda na posição V: dedo 1 na casa 5, dedo 2 na 6, dedo 3 na 7, dedo 4 na 8. Um dedo por casa, sem tirar os outros do lugar. O microfone confere o tempo e a nota.',
 };
 
 function corDe(L) {
@@ -1837,6 +1980,27 @@ function pedalPe(rotulo, ledOn, acao, aria) {
   return pe;
 }
 
+// o braço antes de começar: o compasso inteiro à vista e a primeira nota marcada
+function bracoParado(L) {
+  montarBraco(!!L.escala);
+  if (!BR) return;
+  const pad = L.gerar ? [] : L.base, ctx = L.prog && L.prog[0], v = pad.find(x => x);
+  pintarBraco(pad, ctx, -1, v ? { v, ctx } : null);
+}
+// três velocidades com um toque; "normal" é o andamento em que a pessoa está
+function velocidades(L) {
+  const normal = bpmDe(L), op = [['lento', 'Lento', Math.max(40, Math.round(normal * 0.7))], ['normal', 'Normal', normal]];
+  if (L.alvo > normal) op.push(['alvo', 'Alvo', L.alvo]);
+  const box = el('div', 'veloc'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Velocidade');
+  for (const [k, nome, bpm] of op) {
+    const on = (L.vel || 'normal') === k, b = el('button', on ? 'on' : '', `${nome}<small>${bpm}</small>`);
+    b.setAttribute('aria-pressed', on);
+    b.onclick = () => { L.vel = k; L.bpm = bpm; telaPronto(); };
+    box.append(b);
+  }
+  return box;
+}
+
 function telaPronto() {
   const L = ALVO;
   ir('ex');
@@ -1845,6 +2009,7 @@ function telaPronto() {
   POS = L.pos || 5;
   montarSetas(L.base.length, L.modulo || 'lev'); pintar(L.base, { ctx: L.prog && L.prog[0], oculto: !!L.gerar && L.modulo === 'lev' });
   ultimoCab = ''; cabecalho(L, 0);
+  bracoParado(L);
   $('#exNome').textContent = (TREINO ? `Treino ${TREINO.k + 1}/${TREINO.ids.length}: ` : '') + L.nome;
   $('#exBpm').innerHTML = visor(L.bpm, 'bpm');
   ultimoCombo = -1; $('#exCombo').innerHTML = visor(0, 'combo');
@@ -1858,11 +2023,12 @@ function telaPronto() {
   ouvir.onclick = () => demo(L);
   box.append(ouvir);
   if (L.prog && L.modulo !== 'solo' && !L.semDiagrama) {
-    const dg = el('button', 'btnTexto', S.cfg.diagrama ? '▦ Esconder desenho do acorde' : '▦ Mostrar desenho do acorde');
-    dg.setAttribute('aria-pressed', !!S.cfg.diagrama);
+    const dg = el('button', 'btnTexto', S.cfg.diagrama ? '▦ Sem desenho' : '▦ Com desenho');
+    dg.setAttribute('aria-label', S.cfg.diagrama ? 'Esconder o desenho do acorde' : 'Mostrar o desenho do acorde');
     dg.onclick = () => { S.cfg.diagrama = !S.cfg.diagrama; salvar(); telaPronto(); };
     box.append(dg);
   }
+  if (L.modo === 'licao') box.append(velocidades(L));
   box.append(pedalPe('Começar', false, () => comecar(L)));
   $('#exNota').textContent = S.cfg.mic
     ? (S.cfg.lat == null ? 'Antes do primeiro treino o app calibra o microfone (15 s).' : L.nota || NOTA_EX[L.modulo || 'lev'])
@@ -1939,13 +2105,15 @@ function fecharResultado(R, honra) {
   if (L.modo === 'licao') {
     const reg = S.lic[L.id] = S.lic[L.id] || {};
     reg.est = Math.max(reg.est || 0, estrelas);
-    const antes = L.bpm;
-    if (estrelas >= 2) reg.bpm = Math.min(antes + 4, L.alvo + 24);
+    const antes = L.bpm, seu = bpmDe(L);
+    // treinar no lento, ou arriscar o alvo e errar, não mexe no seu andamento
+    if (L.vel === 'lento' || (L.vel === 'alvo' && estrelas < 2)) reg.bpm = seu;
+    else if (estrelas >= 2) reg.bpm = Math.min(antes + 4, L.alvo + 24);
     else if (estrelas === 0) reg.bpm = Math.max(40, antes - 8);
     else reg.bpm = antes;
     reg.melhor = Math.max(reg.melhor || 0, estrelas ? antes : 0);
     leitner(L.id, estrelas);
-    if (reg.bpm !== antes) msgBpm = reg.bpm > antes ? `Próxima vez: ♩ ${reg.bpm} (+4)` : `Próxima vez: ♩ ${reg.bpm} — mais devagar para limpar`;
+    if (reg.bpm !== seu) msgBpm = reg.bpm > seu ? `Próxima vez: ♩ ${reg.bpm} (+${reg.bpm - seu})` : `Próxima vez: ♩ ${reg.bpm} — mais devagar para limpar`;
     R.xp += estrelas * 10;
   }
   if (R.comboMax > S.comboMax) S.comboMax = R.comboMax;
@@ -2241,6 +2409,51 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => ir(b.dat
 $('#b-ajustes').onclick = () => ir('ajustes');
 $('#b-ajVoltar').onclick = () => ir('trilha');
 $('#b-voltar').onclick = () => { parar(true); ir(ALVO && ALVO.modo === 'livre' ? 'livre' : 'trilha'); };
+/* ---------- virar a tela ----------
+   No app instalado o Android deixa travar a orientação direto; no navegador, só em tela cheia.
+   Onde não dá (iPhone, computador), explica como virar pelo próprio aparelho. */
+const ICONE_VIRAR = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="13" rx="1.6"/><path d="M14 21h5.4A1.6 1.6 0 0 0 21 19.4v-4.8A1.6 1.6 0 0 0 19.400 13H14"/><path d="M14.500 4.500a5 5 0 0 1 4.500 5M19 9.500l-1.900-1.700M19 9.500l1.700-1.900"/></svg>';
+let virado = false, recadoT = 0;
+function recado(t) { const e = $('#recado'); e.textContent = t; e.classList.add('on'); clearTimeout(recadoT); recadoT = setTimeout(() => e.classList.remove('on'), 6000); }
+async function virarTela() {
+  const o = screen.orientation;
+  if (virado) {
+    virado = false;
+    try { o.unlock(); } catch (e) {}
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    return;
+  }
+  const alvo = innerWidth > innerHeight ? 'portrait' : 'landscape';
+  try { await o.lock(alvo); virado = true; return; } catch (e) {}
+  try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await o.lock(alvo); virado = true; }
+  catch (e) {
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    recado('Este aparelho não deixa o app virar sozinho. Desligue a trava de rotação e deite o celular: a tela se ajusta.');
+  }
+}
+document.querySelectorAll('.virar').forEach(b => { b.innerHTML = ICONE_VIRAR; b.onclick = virarTela; });
+// o botão voltar do Android sai da tela cheia e solta a trava
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && virado) { virado = false; try { screen.orientation.unlock(); } catch (e) {} } });
+// virou: o braço se redesenha na medida nova
+let medidaT = 0;
+addEventListener('resize', () => { clearTimeout(medidaT); medidaT = setTimeout(() => {
+  if (VISTA !== 'ex' || MODULO !== 'solo') return;
+  if (RUN) montarBraco(!!RUN.escala); else bracoParado(ALVO);
+}, 120); });
+// tocar numa casa do braço, com o exercício parado, faz ouvir a nota
+$('#bracoSolo').addEventListener('click', e => {
+  if (RUN || !BR) return;
+  const svg = $('#bracoSolo svg'), q = svg.getBoundingClientRect(), k = BR.W / q.width;
+  const x = (e.clientX - q.left) * k, y = (e.clientY - q.top) * k;
+  const c = Math.max(1, Math.min(6, Math.round((y - BR.y(1)) / BR.gap) + 1));
+  const casas = [0, 1, 2, 3].map(n => BR.ini + n); if (BR.aberta) casas.unshift(0);
+  const f = casas.reduce((a, n) => Math.abs(BR.x(n) - x) < Math.abs(BR.x(a) - x) ? n : a), m = ABERTA[c] + f, nome = NOME_NOTA[mod(m, 12)];
+  const t = audio().currentTime + 0.02;
+  nota(t, m, A.gtrBus, 0.6);
+  const g = svg.querySelector('.bNotas'); g.querySelectorAll('.toque').forEach(n => n.remove());
+  g.insertAdjacentHTML('beforeend', `<g class="toque"><circle cx="${BR.x(f)}" cy="${BR.y(c)}" r="${BR.r * 1.15}"/><text x="${BR.x(f)}" y="${BR.y(c) + 4.5}" text-anchor="middle">${nome}</text></g>`);
+  $('#avisoTxt').className = 'faixa on'; $('#avisoTxt').textContent = `${nome}: ${c}ª corda, ${f ? 'casa ' + f : 'solta'}`;
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden && RUN) { parar(true); if (VISTA === 'ex') telaPronto(); } });
 
 // ganchos de teste (violonista sintético no lugar do microfone)
